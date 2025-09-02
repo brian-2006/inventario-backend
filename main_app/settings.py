@@ -11,9 +11,17 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+import environ
+env = environ.Env()
+
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 
 
 # Quick-start development settings - unsuitable for production
@@ -39,6 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     #My apps
     'Insumo',
+    'RecepcionTecnica',
 ]
 
 MIDDLEWARE = [
@@ -77,11 +86,11 @@ WSGI_APPLICATION = 'main_app.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'almacen',
-        'USER': 'root',
-        'PORT': '3306',
-        'HOST': 'localhost',
-        'PASSWORD': '3118074248'
+        'NAME': env('DB_NAME'),
+        'USER': env('DB_USER'),
+        'PORT': env('DB_PORT'),
+        'HOST': env('DB_HOST'),
+        'PASSWORD': env('DB_PASSWORD')
     }
 }
 
