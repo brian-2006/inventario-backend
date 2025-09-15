@@ -1,4 +1,8 @@
 from ast import List
+from typing import Iterable
+
+from django.db.models import QuerySet
+from django.db.models.sql import Query
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
 from Common.models import Inventarioprincipal, Tipoinventario, Lote, Loteinsumo
 
@@ -34,12 +38,19 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
     else:
         return False
 
-def get_id_inventario_principal(nombre: str):
+def get_id_tipo_inventario_principal(nombre: str):
     try:
         tipoInventario = Tipoinventario.objects.get(tipo = nombre)
         return tipoInventario
     except Inventarioprincipal.DoesNotExist:
         return None
+
+def get_inventory(nombre: str, id_tipo_inventario: Tipoinventario) -> Inventarioprincipal:
+    try:
+        objeto = Inventarioprincipal.objects.get(nombrecompleto = nombre, id_tipoinventario = id_tipo_inventario.id)
+        return objeto
+    except:
+        raise ValueError('no existe o hay mas de dos registros con ese nombre')
     
 def medicine_exists_inventory(id_medicine ,id_tipo_inventario, presentacionComercial = None, 
                             formulaFarmaceutica = None,concentracion = None, ):
@@ -155,11 +166,11 @@ def presentaciones(id_medicine):
 
     return presentaciones # queryset
 
-def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> List[Lote]:
+def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> Iterable[Lote]:
     if isinstance(composicion, Presentacion):
 
         lotes_insumo = Loteinsumo.objects.filter(id_presentacion = composicion.id)
-        lotes = list()
+        lotes = List()
 
         for i in lotes_insumo:
             lotes.append(i.idlote)

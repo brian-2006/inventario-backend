@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'Insumo',
     'RecepcionTecnica',
     'Common',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [

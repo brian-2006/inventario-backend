@@ -1,10 +1,16 @@
+#Se importan los tipos de datos
 from datetime import datetime, date
+from decimal import Decimal
+from typing import Iterable
+
 from django.db.models import ObjectDoesNotExist
 from django.template.utils import InvalidTemplateEngineError
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
 from Common.models import Inventarioprincipal, Loteinsumo, Lote, Tipoinventario
 
+#aqui se importan tipos de datos 
 from ast import List
+from decimal import Decimal
 
 def create_medicamento(nombre: str, estado_invima: str ) -> Medicamento:
     objeto = Medicamento(
@@ -141,7 +147,7 @@ def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_
         raise ValueError(f'error al crear el lote: {e}')
 
 
-def sumar_precios_lotes(lotes: List[Lote]) -> float:
+def sumar_precios_lotes(lotes: List[Lote]) -> Decimal:
     precio_total: float
 
     for i in lotes:
@@ -149,11 +155,19 @@ def sumar_precios_lotes(lotes: List[Lote]) -> float:
 
     return precio_total
 
-def create_in_inventory(inventory: Tipoinventario, insumo: Medicamento | Dm, nombreCompleto: str, cantidad: int):
+def sumar_cantidad_lotes(lotes: Iterable[Lote]) -> int:
+    
+    cantidad  = 0
+    for lote in lotes:
+        cantidad = cantidad + lote.cantidadtotal
+    return cantidad
+
+def create_in_inventory(inventory: Tipoinventario, insumo: Medicamento | Dm, nombreCompleto: str, cantidad: int, precio: Decimal ):
 
     objeto = Inventarioprincipal.objects.create(
         nombrecompleto = nombreCompleto,
         id_tipoinventario = inventory.id,
-        cantidadtotal = cantidad,
-        preciototal = 
+        cantidadptotal = cantidad,
+        preciototal = precio
         )
+    return objeto

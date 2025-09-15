@@ -1,7 +1,7 @@
 from django.db import models
 from django.forms import ValidationError
 from Insumo.models import Insumo
-
+from decimal import Decimal
 
 # Create your models here.
 class Lote(models.Model):
@@ -19,10 +19,10 @@ class Lote(models.Model):
         db_table = 'lote'
 
     @property
-    def precio_total_calculado(self) -> float:
+    def precio_total_calculado(self) -> Decimal:
        
         if self.cantidadtotal is not None and self.preciounitario is not None:
-            return self.cantidadtotal * self.preciounitario
+            return Decimal(self.cantidadtotal * self.preciounitario)
         return None
 
     def clean(self):
@@ -43,8 +43,7 @@ class Loteinsumo(models.Model):
 
 class Inventarioprincipal(models.Model):
     cantidadtotal = models.IntegerField(db_column='cantidadTotal', blank=True, null=True)  # Field name made lowercase.
-    preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.  
-    cantidadporinsumo = models.IntegerField(db_column='cantidadPorInsumo', blank=True, null=True)  # Field name made lowercase.
+    preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
     create_at = models.DateTimeField()
     update_at = models.DateTimeField()
     update_by = models.IntegerField(blank=True, null=True)
@@ -55,8 +54,8 @@ class Inventarioprincipal(models.Model):
     nombrecompleto = models.CharField(db_column='nombreCompleto', max_length=70)  # Field name made lowercase.
 
     class Meta:
-        managed = True
-        db_table = 'Inventarioprincipal'
+        managed = False
+        db_table = 'inventarioPrincipal'
 
 
 class Tipoinventario(models.Model):
