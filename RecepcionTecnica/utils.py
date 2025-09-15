@@ -1,8 +1,12 @@
+from datetime import datetime, date
 from django.db.models import ObjectDoesNotExist
+from django.template.utils import InvalidTemplateEngineError
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
-from Common.models import Loteinsumo, Lote
+from Common.models import Inventarioprincipal, Loteinsumo, Lote, Tipoinventario
 
-def crer_medicamento(nombre: str, estado_invima: str ) -> Medicamento:
+from ast import List
+
+def create_medicamento(nombre: str, estado_invima: str ) -> Medicamento:
     objeto = Medicamento(
         idinsumo = 1,
         nombregenerico = nombre,
@@ -98,3 +102,58 @@ def get_full_name(composicion: Presentacion | Clasificaciondm) -> str:
                 name += str(i) + ''
 
         return name
+    else:
+        raise ValueError ('no se aceptan instancias diferentes a clasificacion o presentacion')
+
+
+#funcion para convertir string a fecha
+def parse_to_date(fecha: str) -> date:
+    """
+    Convierte un string en formato 'YYYY-MM-DD' a un objeto date para MySQL.
+    """
+    formato = '%Y-%m-%d'
+    try:
+        fecha_dt = datetime.strptime(fecha, formato).date()
+        return fecha_dt
+    except ValueError as e:
+        raise ValueError(f"Fecha inválida. El formato esperado es {formato}.") from e
+
+# funcion para crear lote
+
+def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_unitario: float, fabricante: str, invima: str, vencimiento_invima: str) -> Lote:
+    try:
+        fecha_vencimiento =  parse_to_date(fecha_vencimiento)
+        vencimiento_invima = parse_to_date(vencimiento_invima)
+        lote = Lote(
+            numerolote = numero_lote,
+            cantidadtotal = cantidad,
+            fechavencimiento = fecha_vencimiento,
+            preciounitario = precio_unitario,
+            preciototal = cantidad * precio_unitario,
+            fabricante = fabricante,
+            registroinvima = invima,
+            fechavencimietnoinvima = vencimiento_invima
+        )
+
+        lote.full_clean()
+        lote.save()
+    except (ValueError, TypeError) as e:
+        raise ValueError(f'error al crear el lote: {e}')
+
+
+def sumar_precios_lotes(lotes: List[Lote]) -> float:
+    precio_total: float
+
+    for i in lotes:
+        precio_total += i.precioTotal
+
+    return precio_total
+
+def create_in_inventory(inventory: Tipoinventario, insumo: Medicamento | Dm, nombreCompleto: str, cantidad: int):
+
+    objeto = Inventarioprincipal.objects.create(
+        nombrecompleto = nombreCompleto,
+        id_tipoinventario = inventory.id,
+        cantidadtotal = cantidad,
+        preciototal = 
+        )

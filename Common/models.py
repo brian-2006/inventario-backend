@@ -8,16 +8,15 @@ class Lote(models.Model):
     numerolote = models.CharField(db_column='numeroLote', max_length=25, blank=True, null=True)  # Field name made lowercase.
     cantidadtotal = models.IntegerField(db_column='cantidadTotal', blank=True, null=True)  # Field name made lowercase.
     fechavencimiento = models.DateField(db_column='fechaVencimiento', blank=True, null=True)  # Field name made lowercase.
-    preciounitario = models.FloatField(db_column='precioUnitario', blank=True, null=True)  # Field name made lowercase.
-    preciototal = models.FloatField(db_column='precioTotal', blank=True, null=True)  # Field name made lowercase.
+    preciounitario = models.DecimalField(db_column='precioUnitario', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
+    preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.  
     fabricante = models.CharField(max_length=50, blank=True, null=True)
     registroinvima = models.CharField(db_column='registroInvima', max_length=50, blank=True, null=True)  # Field name made lowercase.
-    fechavencimietnoinvima = models.DateField(db_column='fechaVencimietnoInvima', blank=True, null=True)  # Field name made lowercase.7
-
+    fechavencimietnoinvima = models.DateField(db_column='fechaVencimietnoInvima', blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
         managed = True
-        db_table = 'Lote'
+        db_table = 'lote'
 
     @property
     def precio_total_calculado(self) -> float:
@@ -33,18 +32,18 @@ class Lote(models.Model):
 
 
 class Loteinsumo(models.Model):
-    idlote = models.IntegerField(db_column='idLote')  # Field name made lowercase.
+    idlote = models.ForeignKey('Lote', models.DO_NOTHING, db_column='idLote')  # Field name made lowercase.
     id_presentacion = models.ForeignKey('Insumo.Presentacion', models.DO_NOTHING, db_column='id_presentacion', blank=True, null=True)
     id_clasificaciondm = models.ForeignKey('Insumo.Clasificaciondm', models.DO_NOTHING, db_column='id_clasificaciondm', blank=True, null=True)
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'LoteInsumo'
 
 
 class Inventarioprincipal(models.Model):
     cantidadtotal = models.IntegerField(db_column='cantidadTotal', blank=True, null=True)  # Field name made lowercase.
-    preciototal = models.FloatField(db_column='precioTotal', blank=True, null=True)  # Field name made lowercase.
+    preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.  
     cantidadporinsumo = models.IntegerField(db_column='cantidadPorInsumo', blank=True, null=True)  # Field name made lowercase.
     create_at = models.DateTimeField()
     update_at = models.DateTimeField()
@@ -55,10 +54,9 @@ class Inventarioprincipal(models.Model):
     id_tipoinventario = models.ForeignKey('Tipoinventario', models.DO_NOTHING, db_column='id_tipoInventario', blank=True, null=True)  # Field name made lowercase.
     nombrecompleto = models.CharField(db_column='nombreCompleto', max_length=70)  # Field name made lowercase.
 
-
     class Meta:
         managed = True
-        db_table = 'InventarioPrincipal'
+        db_table = 'Inventarioprincipal'
 
 
 class Tipoinventario(models.Model):

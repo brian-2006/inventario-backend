@@ -1,5 +1,11 @@
+from ast import List
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
 from Common.models import Inventarioprincipal, Tipoinventario, Lote, Loteinsumo
+
+#importe de funciones
+from . import utils as tools
+
+from django.core.exceptions import ObjectDoesNotExist
 
 def product_exists(product_id, presentacion = None, concentracion = None, formulaFarmaceutica = None, 
                    clasidicacionRiesgo = None, vidaUtil = None):
@@ -31,7 +37,7 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
 def get_id_inventario_principal(nombre: str):
     try:
         tipoInventario = Tipoinventario.objects.get(tipo = nombre)
-        return tipoInventario.id
+        return tipoInventario
     except Inventarioprincipal.DoesNotExist:
         return None
     
@@ -45,40 +51,46 @@ def medicine_exists_inventory(id_medicine ,id_tipo_inventario, presentacionComer
         nombre_array = [medicamento.nombregenerico, presentacionMed.concentracion, presentacionMed.presentacioncomercial, presentacionMed.formulafarmaceutica]
         nombre_completo = ''
 
-        for i in nombre_array:
-            if i is not None or i != '':
-               nombre_completo += str(i) + ' '
+        #for i in nombre_array:
+        #    if i is not None and i != '':
+        #       nombre_completo += str(i) + ' '
+
+        nombre_completo = tools.get_full_name(presentacionMed)
 
         
         in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = id_tipo_inventario).exists()
-        dic ={ 'nombreCompleto':nombre_completo,
-              'existencia': in_inventory,
-              'id': id_medicine,
-              'presentacion': Presentacion.objects.filter(pk = id_medicine)}
 
-        return dic
+
+        #dic ={ 'nombreCompleto':nombre_completo,
+              #'existencia': in_inventory,
+              #'id': id_medicine,
+              #'presentacion': Presentacion.objects.filter(pk = id_medicine)}
+
+        return in_inventory
 
 def dm_exists_inventory(idDm, id_tipo_inventario, vidaUtil = None, clasificacion = None):
 
         dm = Dm.objects.get(pk = idDm)
         clasificacionDm = Clasificaciondm.objects.get(id_dm = idDm, vidautil = vidaUtil, clasificacionriesgo = clasificacion)
 
-        nombre_array = [dm.nombredm, clasificacionDm.clasificacionriesgo, clasificacionDm.vidautil]
+        #nombre_array = [dm.nombredm, clasificacionDm.clasificacionriesgo, clasificacionDm.vidautil]
 
-        nombre_completo = ''
-        for i in nombre_array:
-            if i is not None and i != '':
-                nombre_completo += str(i) + ' '
+        #nombre_completo = ''
+        #for i in nombre_array:
+        #    if i is not None and i != '':
+        #        nombre_completo += str(i) + ' '
+
+        nombre_completo = tools.get_full_name(clasificacion)
 
 
         in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = id_tipo_inventario).exists()
 
-        dic ={ 'nombreCompleto':nombre_completo,
-              'existencia': in_inventory,
-              'id': idDm,
-              'clasificacion': Clasificaciondm.objects.filter(pk = idDm) }
+        #dic ={ 'nombreCompleto':nombre_completo,
+              #'existencia': in_inventory,
+              #'id': idDm,
+              #'clasificacion': Clasificaciondm.objects.filter(pk = idDm) }
 
-        return dic
+        return in_inventory
     
     
 def exists_presentation(id_medicamento, presentacion, concentracion, formulaFarmaceutica):
@@ -87,6 +99,20 @@ def exists_presentation(id_medicamento, presentacion, concentracion, formulaFarm
         return True
     else:
         return False
+
+def get_presentation(concentracion: str, formulaFarmaceutica: str, presentacionComercial: str, id_medicamento: int) -> Presentacion:
+    try:
+        presentacion = Presentacion.objects.get(
+                        concentracion = concentracion,
+                        formulafarmaceutica = formulaFarmaceutica,
+                        presentacioncomercial = presentacionComercial,
+                        id_medicamento = id_medicamento
+                    )
+
+        return presentacion
+    except ValueError as e:
+        
+        raise ValueError(f'error: {e}' )
     
 def exists_clasificacion(id_dm, vidaUtil, clasificacionRiesgo):
     if Clasificaciondm.objects.filter(vidautil = vidaUtil, clasificacionriesgo = clasificacionRiesgo, id_dm = id_dm).exists():
@@ -94,11 +120,26 @@ def exists_clasificacion(id_dm, vidaUtil, clasificacionRiesgo):
     else:
         return False
 
-def lote_exists(id_lote):
-    exists = Lote.objects.filter(id=id_lote).exists()
+def get_clasificacion(riesgo, vidaUtil, idDm) -> Clasificaciondm:
+    try:
+        clasificacion = Clasificaciondm.objects.get(
+            clasificacionriesgo=riesgo,
+            vidautil=vidaUtil,
+            id_dm=idDm
+        )
+        return clasificacion
+    except ObjectDoesNotExist:
+        raise ValueError("Clasificación no encontrada")
+    except ValueError as e:
+        raise ValueError(f'error: {e}')
+
+
+
+def lote_exists(nombre):
+    exists = Lote.objects.filter(numerolote=nombre).exists()
     return exists
 
-def lote_exists_by_number(number: str):
+def get_lote(number: str):
     instancia_lote = Lote.object.get(numerolote = number)
     return instancia_lote
 
@@ -113,3 +154,26 @@ def presentaciones(id_medicine):
     presentaciones = Presentacion.objects.filter(id_medicamento = id_medicine)
 
     return presentaciones # queryset
+
+def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> List[Lote]:
+    if isinstance(composicion, Presentacion):
+
+        lotes_insumo = Loteinsumo.objects.filter(id_presentacion = composicion.id)
+        lotes = list()
+
+        for i in lotes_insumo:
+            lotes.append(i.idlote)
+
+        return lotes
+        
+
+    elif isinstance(composicion, Clasificaciondm):
+
+        lotes_insumo = Loteinsumo.objects.filter(id_clasificaciondm = composicion.id)
+        lotes = list()
+
+        for i in lotes_insumo:
+            lotes.append(i.idlote)
+
+        return lotes
+
