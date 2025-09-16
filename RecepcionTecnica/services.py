@@ -1,12 +1,21 @@
+#se importan tipos de datos
 from math import e
 from decimal import Decimal
+
 from django.utils.encoding import NoneType
+from django.db import transaction
+
+#se importan los modelos que usaran los metodos de la clase
 from .models import Recepciontecnica
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
 from Common.models import Lote, Inventarioprincipal, Tipoinventario, Loteinsumo
+
+#se importan las demas capas
 from . import selectors
 from . import utils as tools
 
+
+@transaction.atomic
 class RecepcionTecnicaService:
 
     def __init__(self,  lote, fechaVencimiento, registroInvima, fechaVencimietnoInvima, cantidad, precioUnitario, fabricante,
@@ -190,46 +199,11 @@ class RecepcionTecnicaService:
                 inventory = tools.create_in_inventory(idinventory, insumo, full_name, cantidad, precioTotal)
                 return
 
-
-        #*. El primer paso para crear una nueva instancia del inventario principal es crear una nueva instancia de lote 
-
-           
-
-        #*. Se crea la instnacia del inventario principal
-            #calculamos atributos derivados iterando sobre las presentaciones
-
-
-        # if in_inventory['existencia'] == False:
-
-        #     new_row =  Inventarioprincipal.objects.create(
-        #         nombrecompleto = in_inventory['nombre'],
-        #         cantidadtotal = self.cantidad,
-        #         preciototalporinsumo = self.precioUnitario
-        #     )
-
-
-
-
-
-
-
-
-    def registrar_recepcion_tecnica(self,fecha, hora, factura, proveedor,estadoEmbalaje,
+    def registrar_recepcion_tecnica_medicamento(self,fecha, hora, factura, proveedor,estadoEmbalaje,
                 condicionTransporte, quienRealiza, observaciones=None):
-       
-        
-        
-        # 3. traer el id de inventario al que se dirige
-        # 4. vlaidar si el insumo existe en ese inventario
-        # 5. si existe, se suma la nueva cantidad al inventario princiapal
-        # 6. si no existe, se crea un nuevo registro en inventario principal y se agrega la cantidad
-        # 7. se valida si el lote existe
-        # 8. si existe, se suma la nueva cantidad al lote 
-        # 9. si no existe, se crea un nuevo lote con la cantidad y precio
-        # 10. se asigna el precio a la tabla lote
-        # 11. calcular resto de atributos como precio total, cantidad total, etc
-        
+        pass
 
 
-
+    def registrar_recepcion_tecnica_dm(self,fecha, hora, factura, proveedor,estadoEmbalaje,
+                condicionTransporte, quienRealiza, observaciones=None):
         pass
