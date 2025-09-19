@@ -14,17 +14,17 @@ from . import utils as tools
 from django.core.exceptions import ObjectDoesNotExist
 
 def product_exists(product_id, presentacion = None, concentracion = None, formulaFarmaceutica = None, 
-                   clasidicacionRiesgo = None, vidaUtil = None):
+                   clasificacionRiesgo = None, vidaUtil = None):
     
     if Medicamento.objects.filter(id=product_id).exists():
-
-        instanciaMedicamento = Medicamento.objects.get(id=product_id)
 
         instancia = Presentacion.objects.filter(concentracion=concentracion, formulafarmaceutica=formulaFarmaceutica, presentacioncomercial=presentacion, id_medicamento=product_id).exists()
         if instancia == True:
 
             return #sale de la condicion 
         elif instancia == False:
+
+            instanciaMedicamento = Medicamento.objects.get(id=product_id)
             nuevo_presentacion = Presentacion.objects.create(
                 concentracion = concentracion,
                 formulafarmaceutica = formulaFarmaceutica,
@@ -35,6 +35,21 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
         return 'medicamento'
     
     elif Dm.objects.filter(id=product_id).exists():
+
+        instancia = Clasificaciondm.objects.filter(clasificacionriesgo = clasificacionRiesgo, vidautil = vidaUtil).exists()
+        if instancia == True:
+
+            return
+        
+        elif instancia == False:
+            clasificacion = Dm.objects.get(pk = product_id)
+
+            nueva_clasificacion = Clasificaciondm.objects.create(
+                clasificacionriesgo = clasificacionRiesgo,
+                vidautil = vidaUtil,
+                id_dm = clasificacion
+            )
+
         return 'dm'
     
     else:
@@ -173,7 +188,7 @@ def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> Iterable[Lo
     if isinstance(composicion, Presentacion):
 
         lotes_insumo = Loteinsumo.objects.filter(id_presentacion = composicion.id)
-        lotes = List()
+        lotes: Iterable = []
 
         for i in lotes_insumo:
             lotes.append(i.idlote)

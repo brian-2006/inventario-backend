@@ -42,7 +42,7 @@ class RecepcionTecnicaService:
 
         
         instace =''
-        if selectors.product_exists(self.id_insumo) == 'medicamento':
+        if selectors.product_exists(product_id = self.id_insumo, presentacion = presentacionComercial, concentracion =concentracion, formulaFarmaceutica = formulaFarmaceutica) == 'medicamento':
             instace = 'medicamento'
 
         elif selectors.product_exists(self.id_insumo) == 'dm':
