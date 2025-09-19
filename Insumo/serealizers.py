@@ -13,11 +13,13 @@ class DmSerealizer(serializers.ModelSerializer):
         fields = '__all__'
 
 class PresentacionSerealizer(serializers.ModelSerializer):
+    nombre = serializers.CharField(source='id_medicamento.nombregenerico')
     class Meta:
         model = Presentacion
-        fields = '__all__' 
+        fields = ['concentracion', 'formulafarmaceutica', 'presentacioncomercial', 'nombre']
 
 class ClasificaciondmSerealizer(serializers.ModelSerializer):
+    nombre = serializers.CharField(source='id_dm.nombredm')
     class Meta:
         model = Clasificaciondm
-        fields = '__all__' 
+        fields = ['clasificacionriesgo', 'vidautil', 'nombre'] 

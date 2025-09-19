@@ -7,24 +7,65 @@ from Insumo.serealizers import MedicamentoSerealizer, DmSerealizer, Presentacion
 
 from Common.models import Lote, Inventarioprincipal
 
-class RecepcionTecnicaSerealizer(serializers.ModelSerializer):
-    class Meta:
-        model = Recepciontecnica
-        fields = '__all__'
-
-
 
 #serealizer de entrada
-class RegistrarInsumoEntradaSerealizer(serializers.ModelSerializer):
-    pass
+from rest_framework import serializers
+from Common.models import Lote
+from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm
+from .models import Recepciontecnica
+
+
+#serealiz
+class CrearInsumoRequestSerealizer(serializers.Serializer):
+    # Datos de insumo
+    tipo_insumo = serializers.ChoiceField(choices=['medicamento', 'dm'] )
+    id_insumo = serializers.IntegerField(required=True)
+    nombre_generico = serializers.CharField(required=True)
+    estado_registro_invima = serializers.CharField(required=False, allow_blank=True)
+    concentracion = serializers.CharField(required=False, allow_blank=True)
+    formulafarmaceutica = serializers.CharField(required=False, allow_blank=True)
+    presentacion_comercial = serializers.CharField(required=False, allow_blank=True)
+    vida_util = serializers.CharField(required=False, allow_blank=True)
+    clasificacion_riesgo = serializers.CharField(required=False, allow_blank=True)
+
+    # Datos de lote
+    numero_lote = serializers.CharField(required=True)
+    cantidad = serializers.IntegerField(required=True)
+    fecha_vencimiento = serializers.DateField(required=True)
+    precio_unitario = serializers.DecimalField(max_digits=10, decimal_places=2)
+    fabricante = serializers.CharField(required=True)
+    registro_invima = serializers.CharField(required=False, allow_blank=True)
+    fecha_vencimiento_invima = serializers.DateField(required=False, allow_null=True)
+
+    # Datos de recepción técnica
+    fecha = serializers.DateField(required=True)
+    hora = serializers.TimeField(required=True)
+    numero_factura = serializers.CharField(required=True)
+    proveedor = serializers.CharField(required=True)
+    estado_embalaje = serializers.CharField(required=True)
+    condicion_transporte = serializers.CharField(required=True)
+    quien_realiza = serializers.CharField(required=True)
+    observaciones = serializers.CharField(required=False, allow_blank=True)
+    id_usuario = serializers.IntegerField(required=True)
+    nombre_inventario = serializers.CharField(required=True)
+
+
+class RecepcionTecnicaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Recepciontecnica
+        fields = ['fecha', 'hora', 'numerofactura', 'proveedor', 'estadoembalaje', 'condiciontransporte', 'quienrealiza', 'observaciones']
 
 
 #serealizer de salida
-class RegistrarInsumoSalidaSerealizer(serializers.ModelSerializer):
-    recepcion_tecnica = RecepcionTecnicaSerealizer(),
-    lote = LoteSerealizer(),
-    medicamento = MedicamentoSerealizer(),
-    dm = DmSerealizer(),
-    presentacion = PresentacionSerealizer()
-    clasificacion = ClasificaciondmSerealizer()
+class RecepcionTecnicaMedicamentoResponseSerializer(serializers.Serializer):
+    lote = LoteSerealizer()
+    presentacion = PresentacionSerealizer() 
+    recepcion = RecepcionTecnicaSerializer()
 
+    # clasificacion = ClasificaciondmSerealizer(required=False)
+    
+   
+class RecepcionTecnicaDmResponseSerializer(serializers.Serializer):
+    lote = LoteSerealizer()
+    clasificacion  = ClasificaciondmSerealizer()
+    recepcion = RecepcionTecnicaSerializer()

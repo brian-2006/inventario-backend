@@ -1,0 +1,11 @@
+gh_binary_path: ''
+gh_token: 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
+available:
+  on_your_laptop: false
+  when_isolated: false
+confirmation:
+  ask_user:
+  - gh * delete *
+  - gh * close *
+  deny:
+  - gh auth token *

@@ -18,7 +18,7 @@ from . import utils as tools
 @transaction.atomic
 class RecepcionTecnicaService:
 
-    def __init__(self,  lote, fechaVencimiento, registroInvima, fechaVencimietnoInvima, cantidad, precioUnitario, fabricante,
+    def __init__(self, lote, fechaVencimiento, registroInvima, fechaVencimietnoInvima, cantidad, precioUnitario, fabricante,
                 id_insumo, nombreInventario, id_usuario, tipoIsumo ):
         self.lote = lote
         self.fechaVencimiento = fechaVencimiento
@@ -39,6 +39,8 @@ class RecepcionTecnicaService:
         insumo = self.id_insumo # variable global para hacer referencia al insumo
         lote = '' # variable global para el lote
         
+
+        
         instace =''
         if selectors.product_exists(self.id_insumo) == 'medicamento':
             instace = 'medicamento'
@@ -56,6 +58,7 @@ class RecepcionTecnicaService:
 
         if instace == 'medicamento':
             if selectors.exists_presentation(self.id_insumo, presentacionComercial,concentracion, formulaFarmaceutica) == True:
+                print('presentacion exisge')
 
                 #se tiene que buscar presentacion y agregar al lote 
                 presentacion = selectors.get_presentation(concentracion, formulaFarmaceutica, presentacionComercial, self.id_insumo)
@@ -83,6 +86,8 @@ class RecepcionTecnicaService:
                     lote_insumo = tools.crear_insumo_lote(lote, presentacion)
             # else:
             #     presentacion = tools.crear_presentacion()
+            else:
+                return
 
             
         elif instace == 'dm':
@@ -116,19 +121,22 @@ class RecepcionTecnicaService:
             
 
         # 3. sino existe el insumo, se crea 
-
+       
         elif instace == False:
-            
+
             if self.tiopoIsumo == 'medicamento':
                 insumo = tools.create_medicamento(
                     nombre = nombreGenerico,
                     estado_invima = estadoRegistroInvima
                 )
+                insumo_id = insumo.idinsumo
 
                 presentacion = tools.crear_presentacion(insumo, concentracion, formulaFarmaceutica, presentacionComercial)
 
             elif self.tiopoIsumo == 'dm':
                 insumo =tools.crear_dm(nombreGenerico)
+
+                insumo_id = insumo.idinsumo
 
                 clasificacion = tools.create_clasificacion(insumo, clasificacionRiesgo, vidaUtil)
 
@@ -139,6 +147,7 @@ class RecepcionTecnicaService:
         in_inventory = ''
         full_name = '' #variable para obtener el nombre completo
         inventory = ''
+        idinsumo = insumo_id #No borrar; linea para poder hacer global variable que accede a la instancia del idinsumo de medicamento o dm
 
         if insumo.idinsumo.tipoinsumo == 'medicamento':
             in_inventory = selectors.medicine_exists_inventory(self.id_insumo, idinventory.id, presentacionComercial, formulaFarmaceutica, concentracion)
@@ -163,7 +172,7 @@ class RecepcionTecnicaService:
             inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
-            return
+            return lote, presentacion
             
         elif in_inventory and insumo.idinsumo.tipoinsumo == 'dm':
 
@@ -178,7 +187,7 @@ class RecepcionTecnicaService:
             inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
-            return
+            return lote, clasificacion
 
             #7 si no existe, se crea un nuevo registro en inventario principal
         else: #se crea en el inventario y se agregan las cantidades
@@ -189,7 +198,7 @@ class RecepcionTecnicaService:
                 precioTotal = tools.sumar_precios_lotes(lotes) 
                 
                 inventory = tools.create_in_inventory(idinventory, insumo, full_name, cantidad, precioTotal)
-                return
+                return lote, presentacion
 
             elif insumo.idinsumo.tipoinsumo == 'dm': 
                 lotes = selectors.lotes_por_insumo(clasificacion)
@@ -197,13 +206,76 @@ class RecepcionTecnicaService:
                 precioTotal = tools.sumar_precios_lotes(lotes) 
 
                 inventory = tools.create_in_inventory(idinventory, insumo, full_name, cantidad, precioTotal)
-                return
+                return lote, clasificacion
 
-    def registrar_recepcion_tecnica_medicamento(self,fecha, hora, factura, proveedor,estadoEmbalaje,
-                condicionTransporte, quienRealiza, observaciones=None):
-        pass
+    def registrar_recepcion_tecnica_medicamento(self,fecha, hora, factura, proveedor, laboratorio, estadoEmbalaje,
+                condicionTransporte, quienRealiza, lote: Lote, composicion: Presentacion | Clasificaciondm, observaciones=None):
+        
+        objeto = Recepciontecnica.objects.create(
+            fecha = fecha,
+            hora = hora,
+            numerofactura = factura,
+            proveedor = proveedor,
+            estadoembalaje = estadoEmbalaje,
+            condiciontransporte = condicionTransporte,
+            quienrealiza = quienRealiza,
+            observaciones = observaciones,
+            id_usuario = self.id_usuario,
+            id_insumo = self.id_insumo,
+            id_inventarioprincipal = self.nombreInventario,
+            id_lote = self.lote, #no es el id como tal sino el numero del lote
+            tipoacta = 'medicamentos'
+        )
+        return objeto
 
 
-    def registrar_recepcion_tecnica_dm(self,fecha, hora, factura, proveedor,estadoEmbalaje,
-                condicionTransporte, quienRealiza, observaciones=None):
-        pass
+    def registrar_recepcion_tecnica(self,fecha, hora, factura, proveedor, estadoEmbalaje,
+                condicionTransporte, quienRealiza, lote: Lote, composicion: Presentacion | Clasificaciondm, observaciones=None):
+
+        if isinstance(composicion, Presentacion):
+            objeto = Recepciontecnica.objects.create(
+                fecha = fecha,
+                hora = hora,
+                numerofactura = factura,
+                proveedor = proveedor,
+                estadoembalaje = estadoEmbalaje,
+                condiciontransporte = condicionTransporte,
+                quienrealiza = quienRealiza,
+                observaciones = observaciones,
+                id_usuario = self.id_usuario,
+                id_insumo = self.id_insumo,
+                id_inventarioprincipal = self.nombreInventario,
+                id_lote = self.lote, #no es el id como tal sino el numero del lote
+                tipoacta = 'medicamentos'
+            )
+            
+
+            return {
+                "recepcion": objeto,       # instancia de Recepciontecnica
+                "lote": lote,              # instancia de Lote
+                "presentacion": composicion # instancia de Presentacion o Clasificaciondm
+            }
+            
+        elif isinstance(composicion, Clasificaciondm):
+            objeto = Recepciontecnica.objects.create(
+                fecha = fecha,
+                hora = hora,
+                numerofactura = factura,
+                proveedor = proveedor,
+                estadoembalaje = estadoEmbalaje,
+                condiciontransporte = condicionTransporte,
+                quienrealiza = quienRealiza,
+                observaciones = observaciones,
+                id_usuario = self.id_usuario,
+                id_insumo = self.id_insumo,
+                id_inventarioprincipal = self.nombreInventario,
+                id_lote = self.lote, #no es el id como tal sino el numero del lote
+                tipoacta = 'dispositivos medicos'
+            )
+       
+            
+            return {
+                "recepcion": objeto,       # instancia de Recepciontecnica
+                "lote": lote,            # instancia de Lote
+                "clasificacion": composicion # instancia de Presentacion o Clasificaciondm
+            }

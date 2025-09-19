@@ -16,18 +16,18 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
     
     if Medicamento.objects.filter(id=product_id).exists():
 
-        nombreGenerico = Medicamento.objects.get(id=product_id).nombregenerico
+        instanciaMedicamento = Medicamento.objects.get(id=product_id)
 
-        instancia = Presentacion.objects.filter(concentracion=concentracion, formulaFarmaceutica=formulaFarmaceutica, presentacionComercial=presentacion, id_medicamento=product_id).exists()
+        instancia = Presentacion.objects.filter(concentracion=concentracion, formulafarmaceutica=formulaFarmaceutica, presentacioncomercial=presentacion, id_medicamento=product_id).exists()
         if instancia == True:
 
             return #sale de la condicion 
         elif instancia == False:
             nuevo_presentacion = Presentacion.objects.create(
                 concentracion = concentracion,
-                formulaFarmaceutica = formulaFarmaceutica,
-                presentacionComercial = presentacion,
-                id_medicamento = product_id
+                formulafarmaceutica = formulaFarmaceutica,
+                presentacioncomercial = presentacion,
+                id_medicamento = instanciaMedicamento     
             )
         
         return 'medicamento'
@@ -112,12 +112,13 @@ def exists_presentation(id_medicamento, presentacion, concentracion, formulaFarm
         return False
 
 def get_presentation(concentracion: str, formulaFarmaceutica: str, presentacionComercial: str, id_medicamento: int) -> Presentacion:
+    instancia = Medicamento.objects.get(pk = id_medicamento)
     try:
         presentacion = Presentacion.objects.get(
                         concentracion = concentracion,
                         formulafarmaceutica = formulaFarmaceutica,
                         presentacioncomercial = presentacionComercial,
-                        id_medicamento = id_medicamento
+                        id_medicamento = instancia
                     )
 
         return presentacion
@@ -151,7 +152,7 @@ def lote_exists(nombre):
     return exists
 
 def get_lote(number: str):
-    instancia_lote = Lote.object.get(numerolote = number)
+    instancia_lote = Lote.objects.get(numerolote = number)
     return instancia_lote
 
 

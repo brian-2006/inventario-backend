@@ -12,19 +12,28 @@ from Common.models import Inventarioprincipal, Loteinsumo, Lote, Tipoinventario
 from ast import List
 from decimal import Decimal
 
+
+def insumoInstanciaMedicamento():
+    instancia = Insumo.objects.get(pk = 1)
+    return instancia
+
+def insumoInstanciaDm():
+    instancia = Insumo.objects.get(pk = 2)
+    return instancia
+
 def create_medicamento(nombre: str, estado_invima: str ) -> Medicamento:
-    objeto = Medicamento(
-        idinsumo = 1,
+    objeto = Medicamento.objects.create(
+        idinsumo = insumoInstanciaMedicamento(),
         nombregenerico = nombre,
         estadoregistroinvima = estado_invima
     )
-    objeto.save()
+    #objeto.save()
     return objeto
 
 def crear_dm(nombre: str) -> Dm:
     objeto = Dm(
         nombredm = nombre,
-        idinsumo = 2
+        idinsumo = insumoInstanciaDm()
     )
     objeto.save()
 
@@ -35,7 +44,7 @@ def crear_presentacion(medicamento: Medicamento, concentracion: str, formulaFarm
         concentracion = concentracion,
         formulafarmaceutica = formulaFarmaceutica,
         presentacioncomercial =  presentacionComercial,
-        id_medicamento = medicamento.id
+        id_medicamento = medicamento
     )
 
     return objeto
@@ -147,7 +156,7 @@ def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_
         raise ValueError(f'error al crear el lote: {e}')
 
 
-def sumar_precios_lotes(lotes: List[Lote]) -> Decimal:
+def sumar_precios_lotes(lotes: list[Lote]) -> Decimal:
     precio_total: float
 
     for i in lotes:
