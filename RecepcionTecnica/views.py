@@ -2,12 +2,15 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 
+from django.db import transaction
+
 from .serializers import RecepcionTecnicaMedicamentoResponseSerializer, RecepcionTecnicaDmResponseSerializer, CrearInsumoRequestSerealizer
 from .services import RecepcionTecnicaService
 from Common.models import Lote
 from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm
 from .models import Recepciontecnica
 
+#@transaction.atomic
 class CrearInsumoView(APIView):
     def post(self, request):
         serializer = CrearInsumoRequestSerealizer(data=request.data)

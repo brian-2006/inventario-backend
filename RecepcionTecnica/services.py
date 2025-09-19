@@ -61,8 +61,13 @@ class RecepcionTecnicaService:
                 print('presentacion exisge')
 
                 #se tiene que buscar presentacion y agregar al lote 
-                presentacion = selectors.get_presentation(concentracion, formulaFarmaceutica, presentacionComercial, self.id_insumo)
+                try:
+                    presentacion = selectors.get_presentation(concentracion, formulaFarmaceutica, presentacionComercial, self.id_insumo)
+                except Presentacion.DoesNotExist:
 
+                    instancia = selectors.get_instance(Medicamento, self.id_insumo)
+                    presentacion = tools.crear_presentacion(instancia, concentracion, formulaFarmaceutica, presentacionComercial)
+                    
                 if selectors.lote_exists(self.lote): #se valida si el lote de entrada existe
                     #se busca el lote
                     lote = selectors.get_lote(self.lote) #si ya existia el lote, solo se actualizan cantidades y totales
@@ -187,7 +192,7 @@ class RecepcionTecnicaService:
             inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
-            return lote, clasificacion
+            return [lote, clasificacion]
 
             #7 si no existe, se crea un nuevo registro en inventario principal
         else: #se crea en el inventario y se agregan las cantidades
@@ -198,7 +203,7 @@ class RecepcionTecnicaService:
                 precioTotal = tools.sumar_precios_lotes(lotes) 
                 
                 inventory = tools.create_in_inventory(idinventory, insumo, full_name, cantidad, precioTotal)
-                return lote, presentacion
+                return [lote, presentacion]
 
             elif insumo.idinsumo.tipoinsumo == 'dm': 
                 lotes = selectors.lotes_por_insumo(clasificacion)
@@ -206,7 +211,7 @@ class RecepcionTecnicaService:
                 precioTotal = tools.sumar_precios_lotes(lotes) 
 
                 inventory = tools.create_in_inventory(idinventory, insumo, full_name, cantidad, precioTotal)
-                return lote, clasificacion
+                return [lote, clasificacion]
 
     def registrar_recepcion_tecnica_medicamento(self,fecha, hora, factura, proveedor, laboratorio, estadoEmbalaje,
                 condicionTransporte, quienRealiza, lote: Lote, composicion: Presentacion | Clasificaciondm, observaciones=None):

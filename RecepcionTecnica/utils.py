@@ -22,8 +22,9 @@ def insumoInstanciaDm():
     return instancia
 
 def create_medicamento(nombre: str, estado_invima: str ) -> Medicamento:
+    fk = insumoInstanciaMedicamento()
     objeto = Medicamento.objects.create(
-        idinsumo = insumoInstanciaMedicamento(),
+        idinsumo = fk,
         nombregenerico = nombre,
         estadoregistroinvima = estado_invima
     )
@@ -31,9 +32,10 @@ def create_medicamento(nombre: str, estado_invima: str ) -> Medicamento:
     return objeto
 
 def crear_dm(nombre: str) -> Dm:
+    fk = insumoInstanciaDm()
     objeto = Dm(
         nombredm = nombre,
-        idinsumo = insumoInstanciaDm()
+        idinsumo = fk
     )
     objeto.save()
 

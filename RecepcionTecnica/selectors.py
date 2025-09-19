@@ -1,5 +1,7 @@
 from ast import List
 from typing import Iterable
+from typing import Type
+from django.db import models
 
 from django.db.models import QuerySet
 from django.db.models.sql import Query
@@ -56,7 +58,7 @@ def medicine_exists_inventory(id_medicine ,id_tipo_inventario, presentacionComer
                             formulaFarmaceutica = None,concentracion = None, ):
     
         medicamento = Medicamento.objects.get(pk = id_medicine)
-        presentacionMed = Presentacion.objects.get(id_medicamento = id_medicine, presentacioncomercial = presentacionComercial, 
+        presentacionMed = Presentacion.objects.get(id_medicamento = medicamento, presentacioncomercial = presentacionComercial, 
                                     formulafarmaceutica = formulaFarmaceutica, concentracion = concentracion)
         
         nombre_array = [medicamento.nombregenerico, presentacionMed.concentracion, presentacionMed.presentacioncomercial, presentacionMed.formulafarmaceutica]
@@ -189,3 +191,7 @@ def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> Iterable[Lo
 
         return lotes
 
+def get_instance(model: Type[models.Model], id: int):
+    instancia = model.objects.get(pk=id)
+    return instancia
+    
