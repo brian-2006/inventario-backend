@@ -21,7 +21,7 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
         instancia = Presentacion.objects.filter(concentracion=concentracion, formulafarmaceutica=formulaFarmaceutica, presentacioncomercial=presentacion, id_medicamento=product_id).exists()
         if instancia == True:
 
-            return #sale de la condicion 
+            return 'medicamento'
         elif instancia == False:
 
             instanciaMedicamento = Medicamento.objects.get(id=product_id)
@@ -31,15 +31,15 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
                 presentacioncomercial = presentacion,
                 id_medicamento = instanciaMedicamento     
             )
+            return 'medicamento'
         
-        return 'medicamento'
     
     elif Dm.objects.filter(id=product_id).exists():
 
         instancia = Clasificaciondm.objects.filter(clasificacionriesgo = clasificacionRiesgo, vidautil = vidaUtil).exists()
         if instancia == True:
 
-            return
+            return 'dm'
         
         elif instancia == False:
             clasificacion = Dm.objects.get(pk = product_id)
@@ -58,7 +58,9 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
 def get_id_tipo_inventario_principal(nombre: str):
     try:
         tipoInventario = Tipoinventario.objects.get(tipo = nombre)
+        print(type(tipoInventario))
         return tipoInventario
+    
     except Inventarioprincipal.DoesNotExist:
         return None
 
@@ -69,7 +71,7 @@ def get_inventory(nombre: str, id_tipo_inventario: Tipoinventario) -> Inventario
     except:
         raise ValueError('no existe o hay mas de dos registros con ese nombre')
     
-def medicine_exists_inventory(id_medicine ,id_tipo_inventario, presentacionComercial = None, 
+def medicine_exists_inventory(id_medicine ,tipo_inventario: Tipoinventario, presentacionComercial = None, 
                             formulaFarmaceutica = None,concentracion = None, ):
     
         medicamento = Medicamento.objects.get(pk = id_medicine)
@@ -77,7 +79,7 @@ def medicine_exists_inventory(id_medicine ,id_tipo_inventario, presentacionComer
                                     formulafarmaceutica = formulaFarmaceutica, concentracion = concentracion)
         
         nombre_array = [medicamento.nombregenerico, presentacionMed.concentracion, presentacionMed.presentacioncomercial, presentacionMed.formulafarmaceutica]
-        nombre_completo = ''
+
 
         #for i in nombre_array:
         #    if i is not None and i != '':
@@ -85,8 +87,7 @@ def medicine_exists_inventory(id_medicine ,id_tipo_inventario, presentacionComer
 
         nombre_completo = tools.get_full_name(presentacionMed)
 
-        
-        in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = id_tipo_inventario).exists()
+        in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = tipo_inventario.id).exists()
 
 
         #dic ={ 'nombreCompleto':nombre_completo,
@@ -111,7 +112,7 @@ def dm_exists_inventory(idDm, id_tipo_inventario, vidaUtil = None, clasificacion
         nombre_completo = tools.get_full_name(clasificacion)
 
 
-        in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = id_tipo_inventario).exists()
+        in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = id_tipo_inventario.id).exists()
 
         #dic ={ 'nombreCompleto':nombre_completo,
               #'existencia': in_inventory,

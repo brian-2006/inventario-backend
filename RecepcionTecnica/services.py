@@ -6,7 +6,7 @@ from django.utils.encoding import NoneType
 from django.db import transaction
 
 #se importan los modelos que usaran los metodos de la clase
-from .models import Recepciontecnica
+from RecepcionTecnica.models import Recepciontecnica
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
 from Common.models import Lote, Inventarioprincipal, Tipoinventario, Loteinsumo
 
@@ -146,7 +146,8 @@ class RecepcionTecnicaService:
                 clasificacion = tools.create_clasificacion(insumo, clasificacionRiesgo, vidaUtil)
 
         #4 buscar instancia de inventario al que se quiere agregar
-        idinventory = selectors.get_id_tipo_inventario_principal(self.nombreInventario)
+        typeInventory: Tipoinventario = selectors.get_id_tipo_inventario_principal(self.nombreInventario)
+        print(typeInventory.tipo)
 
         #5 validar si el insumo existe en ese inventario
         in_inventory = ''
@@ -155,18 +156,18 @@ class RecepcionTecnicaService:
         idinsumo = insumo_id #No borrar; linea para poder hacer global variable que accede a la instancia del idinsumo de medicamento o dm
 
         if insumo.idinsumo.tipoinsumo == 'medicamento':
-            in_inventory = selectors.medicine_exists_inventory(self.id_insumo, idinventory.id, presentacionComercial, formulaFarmaceutica, concentracion)
+            in_inventory = selectors.medicine_exists_inventory(self.id_insumo, typeInventory, presentacionComercial, formulaFarmaceutica, concentracion)
             full_name = tools.get_full_name(presentacion) #*obtener el nombre con el que se guardaria en el inventario
 
         elif insumo.idinsumo.tipoinsumo == 'dm':
-            in_inventory = selectors.dm_exists_inventory(self.id_insumo, idinventory.id, vidaUtil, clasificacionRiesgo)
+            in_inventory = selectors.dm_exists_inventory(self.id_insumo, typeInventory, vidaUtil, clasificacionRiesgo)
             full_name = tools.get_full_name(clasificacion) #*obtener el nombre con el que se guardaria en el inventario
 
         
         #6 si existe, se actualizan cantidades y precios totales
         if in_inventory and insumo.idinsumo.tipoinsumo == 'medicamento': #se aunmenta la cantidad al inventario Principal
 
-            inventory = selectors.get_inventory(full_name, idinventory)
+            inventory = selectors.get_inventory(full_name, typeInventory)
 
             lotes = selectors.lotes_por_insumo(presentacion)
             #se reasignan valor de campos en db
@@ -181,7 +182,7 @@ class RecepcionTecnicaService:
             
         elif in_inventory and insumo.idinsumo.tipoinsumo == 'dm':
 
-            inventory = selectors.get_inventory(full_name, idinventory)
+            inventory = selectors.get_inventory(full_name, typeInventory)
 
             lotes = selectors.lotes_por_insumo(clasificacion)
             #se reasignan valor de campos en db
@@ -202,7 +203,7 @@ class RecepcionTecnicaService:
                 cantidad = tools.sumar_cantidad_lotes(lotes)
                 precioTotal = tools.sumar_precios_lotes(lotes) 
                 
-                inventory = tools.create_in_inventory(idinventory, insumo, full_name, cantidad, precioTotal)
+                inventory = tools.create_in_inventory(typeInventory, insumo, full_name, cantidad, precioTotal)
                 return [lote, presentacion]
 
             elif insumo.idinsumo.tipoinsumo == 'dm': 
@@ -210,7 +211,7 @@ class RecepcionTecnicaService:
                 cantidad = tools.sumar_cantidad_lotes(lotes)
                 precioTotal = tools.sumar_precios_lotes(lotes) 
 
-                inventory = tools.create_in_inventory(idinventory, insumo, full_name, cantidad, precioTotal)
+                inventory = tools.create_in_inventory(typeInventory, insumo, full_name, cantidad, precioTotal)
                 return [lote, clasificacion]
 
     def registrar_recepcion_tecnica_medicamento(self,fecha, hora, factura, proveedor, laboratorio, estadoEmbalaje,

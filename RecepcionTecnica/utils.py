@@ -138,8 +138,8 @@ def parse_to_date(fecha: str) -> date:
 # funcion para crear lote
 
 def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_unitario: float, fabricante: str, invima: str, vencimiento_invima: str) -> Lote:
-    vencimiento = parse_to_date(fecha_vencimiento)
-    vencimiento_invima = parse_to_date(vencimiento_invima)
+    vencimiento = parse_to_date(str(fecha_vencimiento))
+    vencimiento_invima = parse_to_date(str(vencimiento_invima))
     try:
         fecha_vencimiento =  vencimiento
         vencimiento_invima = vencimiento_invima
