@@ -67,7 +67,7 @@ def get_id_tipo_inventario_principal(nombre: str):
 def get_inventory(nombre: str, id_tipo_inventario: Tipoinventario) -> Inventarioprincipal:
     try:
         objeto = Inventarioprincipal.objects.get(nombrecompleto = nombre, id_tipoinventario = id_tipo_inventario)
-        print('se retorna objeto: ' + objeto)
+        print(f'se retorna objeto: {objeto}')
         return objeto
     except:
         raise ValueError('no existe o hay mas de dos registros con ese nombre ' + nombre)
@@ -78,7 +78,6 @@ def medicine_exists_inventory(id_medicine ,tipo_inventario: Tipoinventario, pres
         medicamento = Medicamento.objects.get(pk = id_medicine)
         presentacionMed = Presentacion.objects.get(id_medicamento = medicamento, presentacioncomercial = presentacionComercial, 
                                     formulafarmaceutica = formulaFarmaceutica, concentracion = concentracion)
-        
 
 
         #for i in nombre_array:
@@ -86,8 +85,13 @@ def medicine_exists_inventory(id_medicine ,tipo_inventario: Tipoinventario, pres
         #       nombre_completo += str(i) + ' '
 
         nombre_completo = tools.get_full_name(presentacionMed)
+        print(f"[medicine_exists_inventory] nombre_completo='{nombre_completo}', tipo_inventario={tipo_inventario} ({getattr(tipoinventario := tipo_inventario, 'id', 'sin id')})")
 
-        in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = tipo_inventario.id).exists()
+        in_inventory = Inventarioprincipal.objects.filter(
+            nombrecompleto = nombre_completo,
+            id_tipoinventario = tipo_inventario
+        ).exists()
+        print(f"[medicine_exists_inventory] exists? {in_inventory}")
 
 
         #dic ={ 'nombreCompleto':nombre_completo,
@@ -109,10 +113,15 @@ def dm_exists_inventory(idDm, id_tipo_inventario, vidaUtil = None, clasificacion
         #    if i is not None and i != '':
         #        nombre_completo += str(i) + ' '
 
-        nombre_completo = tools.get_full_name(clasificacion)
+        nombre_completo = tools.get_full_name(clasificacionDm)
+        print(f"[dm_exists_inventory] nombre_completo='{nombre_completo}', tipo_inventario={id_tipo_inventario} ({getattr(id_tipo_inventario, 'id', 'sin id')})")
 
 
-        in_inventory = Inventarioprincipal.objects.filter(nombrecompleto = nombre_completo, id_tipoinventario = id_tipo_inventario.id).exists()
+        in_inventory = Inventarioprincipal.objects.filter(
+            nombrecompleto = nombre_completo,
+            id_tipoinventario = id_tipo_inventario
+        ).exists()
+        print(f"[dm_exists_inventory] exists? {in_inventory}")
 
         #dic ={ 'nombreCompleto':nombre_completo,
               #'existencia': in_inventory,

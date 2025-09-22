@@ -91,17 +91,20 @@ def crear_insumo_lote(lote: Lote, composicion: Presentacion | Clasificaciondm) -
 
 def get_full_name(composicion: Presentacion | Clasificaciondm) -> str:
     print("Tipo de objeto recibido:", type(composicion))
+    
+    if composicion is None:
+        raise ValueError("La composición no puede ser None")
+    
     if isinstance(composicion, Presentacion):
         name = ""
         full_name_list = [
-            str(composicion.id_medicamento.nombregenerico),
-            str(composicion.concentracion),
-            str(composicion.presentacioncomercial),
-            str(composicion.formulafarmaceutica),
+            str(composicion.id_medicamento.nombregenerico) if composicion.id_medicamento.nombregenerico else "",
+            str(composicion.concentracion) if composicion.concentracion else "",
+            str(composicion.presentacioncomercial) if composicion.presentacioncomercial else "",
+            str(composicion.formulafarmaceutica) if composicion.formulafarmaceutica else "",
         ]
 
-
-        name = " ".join(i for i in full_name_list if i not in (None, ""))
+        name = " ".join(i for i in full_name_list if i not in (None, "", "None"))
         print(f'tipo: {type(name)} y su valor es {name}')
 
         return name
@@ -109,12 +112,12 @@ def get_full_name(composicion: Presentacion | Clasificaciondm) -> str:
     elif isinstance(composicion, Clasificaciondm):
         name = ""
         full_name_list = [
-            str(composicion.id_dm.nombredm),
-            str(composicion.clasificacionriesgo),
-            str(composicion.vidautil),
+            str(composicion.id_dm.nombredm) if composicion.id_dm.nombredm else "",
+            str(composicion.clasificacionriesgo) if composicion.clasificacionriesgo else "",
+            str(composicion.vidautil) if composicion.vidautil else "",
         ]
 
-        name = " ".join(i for i in full_name_list if i not in (None, ""))
+        name = " ".join(i for i in full_name_list if i not in (None, "", "None"))
 
         return name
 
@@ -181,8 +184,8 @@ def create_in_inventory(inventory: Tipoinventario, insumo: Medicamento | Dm, nom
 
     objeto = Inventarioprincipal.objects.create(
         nombrecompleto = nombreCompleto,
-        id_tipoinventario = inventory.id,
-        cantidadptotal = cantidad,
+        id_tipoinventario = inventory,
+        cantidadtotal = cantidad,
         preciototal = precio
         )
     return objeto

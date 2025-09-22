@@ -46,11 +46,6 @@ class CrearInsumoView(APIView):
             if service.tiopoIsumo == 'medicamento':
                 lote, presentacion = objeto
                 
-                # Obtener el ID del inventario
-                from . import selectors
-                idinventory = selectors.get_id_tipo_inventario_principal(data['nombre_inventario'])
-                inventory = selectors.get_inventory(service.nombreInventario, idinventory)
-
                 instnacia = service.registrar_recepcion_tecnica(
                     fecha = data.get('fecha'),
                     hora = data.get('hora'),
@@ -62,7 +57,6 @@ class CrearInsumoView(APIView):
                     lote= lote,
                     composicion= presentacion,
                     observaciones=data.get('observaciones'),
-                    inventory_id=inventory.id
                 )
                 try:
 
@@ -75,9 +69,9 @@ class CrearInsumoView(APIView):
                 lote, clasificaion = objeto
                 
                 # Obtener el ID del inventario
-                from . import selectors
-                idinventory = selectors.get_id_tipo_inventario_principal(data['nombre_inventario'])
-                inventory = selectors.get_inventory(service.nombreInventario, idinventory)
+                from . import selectors, utils
+
+                full_name = utils.get_full_name(clasificaion)
 
                 instnacia = service.registrar_recepcion_tecnica(
                     fecha = data.get('fecha'),
@@ -90,7 +84,6 @@ class CrearInsumoView(APIView):
                     lote= lote,
                     composicion= clasificaion,
                     observaciones=data.get('observaciones'),
-                    inventory_id=inventory.id
                 )
                 try:
 

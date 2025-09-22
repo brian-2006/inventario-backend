@@ -17,10 +17,10 @@ class Recepciontecnica(models.Model):
     update_at = models.DateTimeField(blank=True, null=True)
     update_by = models.IntegerField(blank=True, null=True)
     id_insumo = models.BigIntegerField(db_column='id_Insumo')  # Field name made lowercase.
-    id_inventarioprincipal = models.BigIntegerField(db_column='id_InventarioPrincipal')  # Field name made lowercase.
-    id_lote = models.BigIntegerField(db_column='id_Lote')  # Field name made lowercase.
+    id_inventarioprincipal = models.CharField(db_column='id_InventarioPrincipal', max_length=50, blank=True, null=True)  # Field name made lowercase.
+    id_lote = models.CharField(max_length=50, blank=True, null=True)
     tipoacta = models.CharField(db_column='tipoActa', max_length=20)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'Recepciontecnica'
