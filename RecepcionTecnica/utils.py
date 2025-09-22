@@ -160,6 +160,7 @@ def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_
 
         lote.full_clean()
         lote.save()
+        return lote
     except (ValueError, TypeError) as e:
         raise ValueError(f'error al crear el lote: {e}')
 

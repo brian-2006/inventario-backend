@@ -94,8 +94,7 @@ class RecepcionTecnicaService:
                     except Exception as e:
                         print(f"[ERROR] creando Loteinsumo medicamento (nuevo lote): {e}")
                         raise                                   #ahora creamos la relacion entre lote y el insumo
-            # else:
-            #     presentacion = tools.crear_presentacion()
+           
             else:
                 # Si no existe la presentación, crear una nueva
                 instancia = selectors.get_instance(Medicamento, self.id_insumo)
@@ -207,7 +206,6 @@ class RecepcionTecnicaService:
 
         #4 buscar instancia de inventario al que se quiere agregar
         typeInventory: Tipoinventario = selectors.get_id_tipo_inventario_principal(self.nombreInventario)
-        print(typeInventory.tipo)
 
         #5 validar si el insumo existe en ese inventario
         in_inventory = ''
