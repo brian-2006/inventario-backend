@@ -49,6 +49,8 @@ def crear_presentacion(medicamento: Medicamento, concentracion: str, formulaFarm
         id_medicamento = medicamento
     )
 
+    print(f'el tipo de presentacion: {type(objeto)} y su valor es {objeto}')
+
     return objeto
 
 def create_clasificacion(dm: Dm, clasificacionRiesgo: str, vidaUtil: str) -> Clasificaciondm:
@@ -62,20 +64,20 @@ def create_clasificacion(dm: Dm, clasificacionRiesgo: str, vidaUtil: str) -> Cla
     return objeto
     
 #Funcion para crear instancia de LoteInsumo
-def crear_insumo_lote(lote: Lote, presentacion: Presentacion | Clasificaciondm) -> Loteinsumo:
-    if isinstance( presentacion, Presentacion):
+def crear_insumo_lote(lote: Lote, composicion: Presentacion | Clasificaciondm) -> Loteinsumo:
+    if isinstance( composicion, Presentacion):
 
         objeto = Loteinsumo.objects.create(
-            idlote = lote.id,
-            id_presentacion = presentacion.id
+            idlote = lote,
+            id_presentacion = composicion
         )
         return objeto
 
-    elif isinstance( presentacion, Clasificaciondm):
+    elif isinstance( composicion, Clasificaciondm):
 
         objeto = Loteinsumo.objects.create(
-                idlote = lote.id,
-                id_clasificaciondm = presentacion.id
+                idlote = lote,
+                id_clasificaciondm = composicion
         )
         return objeto
 
@@ -88,39 +90,38 @@ def crear_insumo_lote(lote: Lote, presentacion: Presentacion | Clasificaciondm) 
     #Funcion para crear el nombre completo del insunmo
 
 def get_full_name(composicion: Presentacion | Clasificaciondm) -> str:
-
+    print("Tipo de objeto recibido:", type(composicion))
     if isinstance(composicion, Presentacion):
-        name = ''
-        full_name_list  = []
-        nombre = composicion.id_medicamento.nombregenerico
-        concentracion = composicion.concentracion
-        presentacion = composicion.presentacioncomercial
-        formulaFarmaceutica = composicion.formulafarmaceutica
+        name = ""
+        full_name_list = [
+            str(composicion.id_medicamento.nombregenerico),
+            str(composicion.concentracion),
+            str(composicion.presentacioncomercial),
+            str(composicion.formulafarmaceutica),
+        ]
 
-        full_name_list = [nombre, concentracion, presentacion, formulaFarmaceutica]
 
-        for i in full_name_list:
-            if i is not None and i != '':
-                name += str(i) + ''
+        name = " ".join(i for i in full_name_list if i not in (None, ""))
+        print(f'tipo: {type(name)} y su valor es {name}')
 
         return name
 
     elif isinstance(composicion, Clasificaciondm):
-        name = ''
-        full_name_list = []
-        nombre = composicion.id_dm.nombredm
-        riesgo = composicion.clasificacionriesgo
-        vidaUtil = composicion.vidautil
+        name = ""
+        full_name_list = [
+            str(composicion.id_dm.nombredm),
+            str(composicion.clasificacionriesgo),
+            str(composicion.vidautil),
+        ]
 
-        full_name_list = [nombre, riesgo, vidaUtil]
-
-        for i in full_name_list:
-            if i is not None and i != '':
-                name += str(i) + ''
+        name = " ".join(i for i in full_name_list if i not in (None, ""))
 
         return name
+
     else:
-        raise ValueError ('no se aceptan instancias diferentes a clasificacion o presentacion')
+        raise ValueError('no se aceptan instancias diferentes a clasificacion o presentacion')
+
+
 
 
 #funcion para convertir string a fecha
@@ -161,10 +162,11 @@ def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_
 
 
 def sumar_precios_lotes(lotes: list[Lote]) -> Decimal:
-    precio_total: float = 0.00
+    precio_total: Decimal = Decimal("0.00")  # inicializar como Decimal
 
     for i in lotes:
-        precio_total += i.precioTotal
+        if i.preciototal is not None:  # por si hay nulos en la BD
+            precio_total += Decimal(i.preciototal)
 
     return precio_total
 

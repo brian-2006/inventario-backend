@@ -17,7 +17,7 @@ from . import utils as tools
 
 @transaction.atomic
 class RecepcionTecnicaService:
-
+    
     def __init__(self, lote, fechaVencimiento, registroInvima, fechaVencimietnoInvima, cantidad, precioUnitario, fabricante,
                 id_insumo, nombreInventario, id_usuario, tipoIsumo ):
         self.lote = lote
@@ -57,6 +57,8 @@ class RecepcionTecnicaService:
         clasificacion = ''
 
         if instace == 'medicamento':
+            insumo = selectors.get_instance(Medicamento, self.id_insumo)
+
             if selectors.exists_presentation(self.id_insumo, presentacionComercial,concentracion, formulaFarmaceutica) == True:
                 print('presentacion exisge')
 
@@ -77,18 +79,21 @@ class RecepcionTecnicaService:
                     lote.save()
 
                     if selectors.assigned_lote_exists(presentacion.id, lote.id):
-                        return
+                        return [lote, presentacion]
 
                     else: 
                         Loteinsumo.objects.create(
-                            idlote = lote.id,
-                            id_presentacion = presentacion.id
+                            idlote = lote,
+                            id_presentacion = presentacion
                         )
                 else:
                     lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)  #se crea el lote en caso que no exista
-
-                    #ahora creamos la relacion entre lote y el insumo
-                    lote_insumo = tools.crear_insumo_lote(lote, presentacion)
+                    
+                    #lote_insumo = tools.crear_insumo_lote(lote, presentacion) 
+                    Loteinsumo.objects.create(
+                            idlote = lote,
+                            id_presentacion = presentacion
+                        )                                   #ahora creamos la relacion entre lote y el insumo
             # else:
             #     presentacion = tools.crear_presentacion()
             else:
@@ -96,6 +101,7 @@ class RecepcionTecnicaService:
 
             
         elif instace == 'dm':
+                insumo = selectors.get_instance(Dm, self.id_insumo)
                 if selectors.exists_clasificacion(self.id_insumo, vidaUtil, clasificacionRiesgo) == True:
 
                     clasificacion = selectors.get_clasificacion(clasificacionRiesgo,vidaUtil, self.id_insumo)
@@ -109,18 +115,22 @@ class RecepcionTecnicaService:
                         lote.save()
 
                         if selectors.assigned_lote_exists(clasificacion.id, lote.id):
-                            return
+                            return [lote, clasificacion]
 
                         else: 
                             Loteinsumo.objects.create(
-                                idlote = lote.id,
-                                id_clasificaciondm = clasificacion.id
+                                idlote = lote,
+                                id_clasificaciondm = clasificacion
                             )
                     else:
                         lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)  #se crea el lote en caso que no exista
 
                         #ahora creamos la relacion entre lote y el insumo
-                        lote_insumo = tools.crear_insumo_lote(lote, clasificacion)
+                        #lote_insumo = tools.crear_insumo_lote(lote, clasificacion)
+                        Loteinsumo.objects.create(
+                                idlote = lote,
+                                id_clasificaciondm = clasificacion
+                            )
                 # else:
                 #     clasificacion = tools.create_clasificacion(clasificacionRiesgo, vidaUtil)
             
@@ -153,19 +163,20 @@ class RecepcionTecnicaService:
         in_inventory = ''
         full_name = '' #variable para obtener el nombre completo
         inventory = ''
-        idinsumo = insumo_id #No borrar; linea para poder hacer global variable que accede a la instancia del idinsumo de medicamento o dm
 
         if insumo.idinsumo.tipoinsumo == 'medicamento':
             in_inventory = selectors.medicine_exists_inventory(self.id_insumo, typeInventory, presentacionComercial, formulaFarmaceutica, concentracion)
             full_name = tools.get_full_name(presentacion) #*obtener el nombre con el que se guardaria en el inventario
+            print(full_name)
 
         elif insumo.idinsumo.tipoinsumo == 'dm':
             in_inventory = selectors.dm_exists_inventory(self.id_insumo, typeInventory, vidaUtil, clasificacionRiesgo)
             full_name = tools.get_full_name(clasificacion) #*obtener el nombre con el que se guardaria en el inventario
+            print(full_name)
 
         
         #6 si existe, se actualizan cantidades y precios totales
-        if in_inventory and insumo.idinsumo.tipoinsumo == 'medicamento': #se aunmenta la cantidad al inventario Principal
+        if in_inventory == True and insumo.idinsumo.tipoinsumo == 'medicamento': #se aunmenta la cantidad al inventario Principal
 
             inventory = selectors.get_inventory(full_name, typeInventory)
 
@@ -178,7 +189,7 @@ class RecepcionTecnicaService:
             inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
-            return lote, presentacion
+            return [lote, presentacion]
             
         elif in_inventory and insumo.idinsumo.tipoinsumo == 'dm':
 

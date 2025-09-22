@@ -58,7 +58,7 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
 def get_id_tipo_inventario_principal(nombre: str):
     try:
         tipoInventario = Tipoinventario.objects.get(tipo = nombre)
-        print(type(tipoInventario))
+        print(tipoInventario)
         return tipoInventario
     
     except Inventarioprincipal.DoesNotExist:
@@ -66,10 +66,11 @@ def get_id_tipo_inventario_principal(nombre: str):
 
 def get_inventory(nombre: str, id_tipo_inventario: Tipoinventario) -> Inventarioprincipal:
     try:
-        objeto = Inventarioprincipal.objects.get(nombrecompleto = nombre, id_tipoinventario = id_tipo_inventario.id)
+        objeto = Inventarioprincipal.objects.get(nombrecompleto = nombre, id_tipoinventario = id_tipo_inventario)
+        print('se retorna objeto: ' + objeto)
         return objeto
     except:
-        raise ValueError('no existe o hay mas de dos registros con ese nombre')
+        raise ValueError('no existe o hay mas de dos registros con ese nombre ' + nombre)
     
 def medicine_exists_inventory(id_medicine ,tipo_inventario: Tipoinventario, presentacionComercial = None, 
                             formulaFarmaceutica = None,concentracion = None, ):
@@ -78,7 +79,6 @@ def medicine_exists_inventory(id_medicine ,tipo_inventario: Tipoinventario, pres
         presentacionMed = Presentacion.objects.get(id_medicamento = medicamento, presentacioncomercial = presentacionComercial, 
                                     formulafarmaceutica = formulaFarmaceutica, concentracion = concentracion)
         
-        nombre_array = [medicamento.nombregenerico, presentacionMed.concentracion, presentacionMed.presentacioncomercial, presentacionMed.formulafarmaceutica]
 
 
         #for i in nombre_array:
