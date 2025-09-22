@@ -23,7 +23,7 @@ class CrearInsumoRequestSerealizer(serializers.Serializer):
     nombre_generico = serializers.CharField(required=True)
     estado_registro_invima = serializers.CharField(required=False, allow_blank=True)
     concentracion = serializers.CharField(required=False, allow_blank=True)
-    formulafarmaceutica = serializers.CharField(required=False, allow_blank=True)
+    formula_farmaceutica = serializers.CharField(required=False, allow_blank=True)
     presentacion_comercial = serializers.CharField(required=False, allow_blank=True)
     vida_util = serializers.CharField(required=False, allow_blank=True)
     clasificacion_riesgo = serializers.CharField(required=False, allow_blank=True)

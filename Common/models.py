@@ -44,17 +44,17 @@ class Loteinsumo(models.Model):
 class Inventarioprincipal(models.Model):
     cantidadtotal = models.IntegerField(db_column='cantidadTotal', blank=True, null=True)  # Field name made lowercase.
     preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
-    create_at = models.DateTimeField()
-    update_at = models.DateTimeField()
+    create_at = models.DateTimeField(auto_now_add=True)
+    update_at = models.DateTimeField(auto_now=True)
     update_by = models.IntegerField(blank=True, null=True)
-    deleted_at = models.DateTimeField()
+    deleted_at = models.DateTimeField(auto_now=True)
     deleted_by = models.IntegerField(blank=True, null=True)
-    is_deleted = models.IntegerField()
+    is_deleted = models.BooleanField(default = False)
     id_tipoinventario = models.ForeignKey('Tipoinventario', models.DO_NOTHING, db_column='id_tipoInventario', blank=True, null=True)  # Field name made lowercase.
     nombrecompleto = models.CharField(db_column='nombreCompleto', max_length=70)  # Field name made lowercase.
 
     class Meta:
-        managed = False
+        managed = True
         db_table = 'inventarioPrincipal'
 
 

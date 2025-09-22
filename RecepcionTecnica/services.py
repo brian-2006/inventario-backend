@@ -79,18 +79,21 @@ class RecepcionTecnicaService:
                     lote.save()
 
                     if not selectors.assigned_lote_exists(presentacion.id, lote.id):
-                        Loteinsumo.objects.create(
-                            idlote = lote,
-                            id_presentacion = presentacion
-                        )
+                        try:
+                            print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, presentacion_id={presentacion.id})")
+                            tools.crear_insumo_lote(lote, presentacion)
+                        except Exception as e:
+                            print(f"[ERROR] creando Loteinsumo medicamento: {e}")
+                            raise
                 else:
                     lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)  #se crea el lote en caso que no exista
                     
-                    #lote_insumo = tools.crear_insumo_lote(lote, presentacion) 
-                    Loteinsumo.objects.create(
-                            idlote = lote,
-                            id_presentacion = presentacion
-                        )                                   #ahora creamos la relacion entre lote y el insumo
+                    try:
+                        print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, presentacion_id={presentacion.id})")
+                        tools.crear_insumo_lote(lote, presentacion)
+                    except Exception as e:
+                        print(f"[ERROR] creando Loteinsumo medicamento (nuevo lote): {e}")
+                        raise                                   #ahora creamos la relacion entre lote y el insumo
             # else:
             #     presentacion = tools.crear_presentacion()
             else:
@@ -103,13 +106,23 @@ class RecepcionTecnicaService:
                     lote.cantidadtotal += self.cantidad
                     lote.preciototal += (self.cantidad * self.precioUnitario)
                     lote.save()
+                    # crear enlace si no existe
+                    if not selectors.assigned_lote_exists(presentacion.id, lote.id):
+                        try:
+                            print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, presentacion_id={presentacion.id}) [presentacion nueva, lote existente]")
+                            tools.crear_insumo_lote(lote, presentacion)
+                        except Exception as e:
+                            print(f"[ERROR] creando Loteinsumo medicamento (presentacion nueva, lote existente): {e}")
+                            raise
                 else:
                     lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)
-                
-                Loteinsumo.objects.create(
-                    idlote = lote,
-                    id_presentacion = presentacion
-                )
+                    # crear enlace
+                    try:
+                        print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, presentacion_id={presentacion.id}) [presentacion nueva, lote nuevo]")
+                        tools.crear_insumo_lote(lote, presentacion)
+                    except Exception as e:
+                        print(f"[ERROR] creando Loteinsumo medicamento (presentacion nueva, lote nuevo): {e}")
+                        raise
 
             
         elif instace == 'dm':
@@ -127,19 +140,22 @@ class RecepcionTecnicaService:
                         lote.save()
 
                         if not selectors.assigned_lote_exists(clasificacion.id, lote.id):
-                            Loteinsumo.objects.create(
-                                idlote = lote,
-                                id_clasificaciondm = clasificacion
-                            )
+                            try:
+                                print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, clasificacion_id={clasificacion.id})")
+                                tools.crear_insumo_lote(lote, clasificacion)
+                            except Exception as e:
+                                print(f"[ERROR] creando Loteinsumo dm: {e}")
+                                raise
                     else:
                         lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)  #se crea el lote en caso que no exista
 
                         #ahora creamos la relacion entre lote y el insumo
-                        #lote_insumo = tools.crear_insumo_lote(lote, clasificacion)
-                        Loteinsumo.objects.create(
-                                idlote = lote,
-                                id_clasificaciondm = clasificacion
-                            )
+                        try:
+                            print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, clasificacion_id={clasificacion.id})")
+                            tools.crear_insumo_lote(lote, clasificacion)
+                        except Exception as e:
+                            print(f"[ERROR] creando Loteinsumo dm (nuevo lote): {e}")
+                            raise
                 else:
                     # Si no existe la clasificación, crear una nueva
                     instancia = selectors.get_instance(Dm, self.id_insumo)
@@ -150,13 +166,23 @@ class RecepcionTecnicaService:
                         lote.cantidadtotal += self.cantidad
                         lote.preciototal += (self.cantidad * self.precioUnitario)
                         lote.save()
+                        # crear enlace si no existe
+                        if not selectors.assigned_lote_exists(clasificacion.id, lote.id):
+                            try:
+                                print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, clasificacion_id={clasificacion.id}) [clasificacion nueva, lote existente]")
+                                tools.crear_insumo_lote(lote, clasificacion)
+                            except Exception as e:
+                                print(f"[ERROR] creando Loteinsumo dm (clasificacion nueva, lote existente): {e}")
+                                raise
                     else:
                         lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)
-                    
-                    Loteinsumo.objects.create(
-                        idlote = lote,
-                        id_clasificaciondm = clasificacion
-                    )
+                        # crear enlace
+                        try:
+                            print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, clasificacion_id={clasificacion.id}) [clasificacion nueva, lote nuevo]")
+                            tools.crear_insumo_lote(lote, clasificacion)
+                        except Exception as e:
+                            print(f"[ERROR] creando Loteinsumo dm (clasificacion nueva, lote nuevo): {e}")
+                            raise
             
 
         # 3. sino existe el insumo, se crea 

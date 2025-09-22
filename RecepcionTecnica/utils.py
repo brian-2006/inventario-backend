@@ -58,7 +58,7 @@ def create_clasificacion(dm: Dm, clasificacionRiesgo: str, vidaUtil: str) -> Cla
     objeto = Clasificaciondm.objects.create(
         clasificacionriesgo = clasificacionRiesgo,
         vidautil = vidaUtil,
-        id_dm = dm.id
+        id_dm = dm
     )
     
     return objeto
