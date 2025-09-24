@@ -1,5 +1,12 @@
 from rest_framework import serializers
-from Common.models import Tipoinventario
+from .models import Tipoinventario, Inventarioprincipal
+
+
+
+class InventarioprincipalSerealizer(serializers.ModelSerializer):
+    class Meta:
+        model = Inventarioprincipal
+        fields = '__all__' 
 
 
 class TipoinventarioSerializer(serializers.ModelSerializer):

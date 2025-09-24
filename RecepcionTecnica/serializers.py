@@ -2,15 +2,17 @@ from rest_framework import serializers
 from .models import Recepciontecnica
 
 #importar demas serealizer que se usaran
-from Common.serealizers import LoteSerealizer, InventarioprincipalSerealizer
+from Lote.serealizers import LoteSerealizer
 from Insumo.serealizers import MedicamentoSerealizer, DmSerealizer, PresentacionSerealizer, ClasificaciondmSerealizer
+from InventarioPrincipal.serealizers import InventarioprincipalSerealizer
 
-from Common.models import Lote, Inventarioprincipal
+from Lote.models import Lote
+from InventarioPrincipal.models import Inventarioprincipal
 
 
 #serealizer de entrada
 from rest_framework import serializers
-from Common.models import Lote
+from Lote.models import Lote
 from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm
 from .models import Recepciontecnica
 

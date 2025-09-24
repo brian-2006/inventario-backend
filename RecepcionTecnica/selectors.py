@@ -6,7 +6,8 @@ from django.db import models
 from django.db.models import QuerySet
 from django.db.models.sql import Query
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
-from Common.models import Inventarioprincipal, Tipoinventario, Lote, Loteinsumo
+from Lote.models import Lote, Loteinsumo
+from InventarioPrincipal.models import Inventarioprincipal, Tipoinventario
 
 #importe de funciones
 from . import utils as tools

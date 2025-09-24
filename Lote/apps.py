@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class CommonConfig(AppConfig):
+class LoteConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'Common'
+    name = 'Lote'

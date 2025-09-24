@@ -8,7 +8,9 @@ from django.db import transaction
 #se importan los modelos que usaran los metodos de la clase
 from RecepcionTecnica.models import Recepciontecnica
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
-from Common.models import Lote, Inventarioprincipal, Tipoinventario, Loteinsumo
+from Lote.models import Lote, Loteinsumo
+
+from InventarioPrincipal.models import Inventarioprincipal, Tipoinventario
 
 #se importan las demas capas
 from . import selectors

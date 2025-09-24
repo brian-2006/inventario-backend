@@ -6,7 +6,8 @@ from typing import Iterable
 from django.db.models import ObjectDoesNotExist
 from django.template.utils import InvalidTemplateEngineError
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
-from Common.models import Inventarioprincipal, Loteinsumo, Lote, Tipoinventario
+from Lote.models import  Loteinsumo, Lote
+from InventarioPrincipal.models import Inventarioprincipal, Tipoinventario
 
 #aqui se importan tipos de datos 
 from ast import List

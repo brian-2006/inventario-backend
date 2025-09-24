@@ -48,9 +48,10 @@ INSTALLED_APPS = [
     #My apps
     'Insumo',
     'RecepcionTecnica',
-    'Common',
+    'Lote',
     'rest_framework',
     'Usuarios',
+    'InventarioPrincipal',
 ]
 
 MIDDLEWARE = [

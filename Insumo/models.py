@@ -5,7 +5,7 @@ class Insumo(models.Model):
     tipoinsumo = models.CharField(db_column='tipoInsumo', max_length=30, blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = True
+        managed = False
         db_table = 'insumo'
 
     def __str__(self):
@@ -19,7 +19,7 @@ class Medicamento(models.Model):
     estadoregistroinvima = models.CharField(db_column='estadoRegistroInvima', max_length=20, blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
-        managed = True
+        managed = False
         db_table = 'medicamento'
 
     def __str__(self):
@@ -33,7 +33,7 @@ class Presentacion(models.Model):
     id_medicamento = models.ForeignKey('Medicamento', on_delete=models.CASCADE, db_column='id_Medicamento',)  # Field name made lowercase.
 
     class Meta:
-        managed = True
+        managed = False
         db_table = 'Presentacion'
 
     def __str__(self):
@@ -45,15 +45,13 @@ class Presentacion(models.Model):
 
 
 
-
-
 #Entidades de Dispositivos Medicos
 class Dm(models.Model):
     nombredm = models.CharField(db_column='nombreDM', unique=True, max_length=30)  # Field name made lowercase.
     idinsumo = models.ForeignKey('Insumo', models.DO_NOTHING, db_column='idInsumo')  # Field name made lowercase.
 
     class Meta:
-        managed = True
+        managed = False
         db_table = 'dm'
 
     def __str__(self):
@@ -65,5 +63,5 @@ class Clasificaciondm(models.Model):
     id_dm = models.ForeignKey('Dm', on_delete=models.CASCADE, db_column='id_DM', )  # Field name made lowercase.
 
     class Meta:
-        managed = True
+        managed = False
         db_table = 'ClasificacionDM'

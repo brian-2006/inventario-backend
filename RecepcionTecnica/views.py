@@ -7,7 +7,7 @@ from django.db import transaction
 
 from .serializers import RecepcionTecnicaMedicamentoResponseSerializer, RecepcionTecnicaDmResponseSerializer, CrearInsumoRequestSerealizer, RecepcionTecnicaSerializer
 from .services import RecepcionTecnicaService
-from Common.models import Lote
+from Lote.models import Lote
 from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm
 from .models import Recepciontecnica
 
