@@ -18,6 +18,9 @@ class Lote(models.Model):
         managed = True
         db_table = 'lote'
 
+    def __str__(self):
+        return self.numerolote
+
     @property
     def precio_total_calculado(self) -> Decimal:
        
@@ -32,13 +35,14 @@ class Lote(models.Model):
 
 
 class Loteinsumo(models.Model):
-    idlote = models.ForeignKey('Lote', models.DO_NOTHING, db_column='idLote')  # Field name made lowercase.
-    id_presentacion = models.ForeignKey('Insumo.Presentacion', models.DO_NOTHING, db_column='id_presentacion', blank=True, null=True)
-    id_clasificaciondm = models.ForeignKey('Insumo.Clasificaciondm', models.DO_NOTHING, db_column='id_clasificaciondm', blank=True, null=True)
+    idlote = models.ForeignKey('Lote', on_delete=models.CASCADE, db_column='idLote')  # Field name made lowercase.
+    id_presentacion = models.ForeignKey('Insumo.Presentacion',on_delete=models.CASCADE, db_column='id_presentacion', blank=True, null=True)
+    id_clasificaciondm = models.ForeignKey('Insumo.Clasificaciondm', on_delete=models.CASCADE, db_column='id_clasificaciondm', blank=True, null=True)
 
     class Meta:
         managed = True
         db_table = 'LoteInsumo'
+
 
 
 class Inventarioprincipal(models.Model):
@@ -50,7 +54,7 @@ class Inventarioprincipal(models.Model):
     deleted_at = models.DateTimeField(auto_now=True)
     deleted_by = models.IntegerField(blank=True, null=True)
     is_deleted = models.BooleanField(default = False)
-    id_tipoinventario = models.ForeignKey('Tipoinventario', models.DO_NOTHING, db_column='id_tipoInventario', blank=True, null=True)  # Field name made lowercase.
+    id_tipoinventario = models.ForeignKey('Tipoinventario', on_delete=models.CASCADE, db_column='id_tipoInventario', blank=True, null=True)  # Field name made lowercase.
     nombrecompleto = models.CharField(db_column='nombreCompleto', max_length=70)  # Field name made lowercase.
 
     class Meta:
@@ -65,3 +69,6 @@ class Tipoinventario(models.Model):
     class Meta:
         managed = True
         db_table = 'tipoInventario'
+
+    def __str__(self):
+        return self.nombre

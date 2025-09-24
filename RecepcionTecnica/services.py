@@ -222,9 +222,9 @@ class RecepcionTecnicaService:
         elif insumo.idinsumo.tipoinsumo == 'dm':
             if clasificacion is None:
                 raise ValueError("La clasificación no puede ser None para dispositivos médicos")
-            in_inventory = selectors.dm_exists_inventory(insumo.id, typeInventory, vidaUtil, clasificacionRiesgo)
+            in_inventory = selectors.dm_exists_inventory(insumo.id, typeInventory)
             print(in_inventory)
-            full_name = tools.get_full_name(clasificacion) #*obtener el nombre con el que se guardaria en el inventario
+            full_name = str(insumo.nombredm) #*obtener el nombre con el que se guardaria en el inventario
             print(full_name)
 
         
@@ -282,6 +282,13 @@ class RecepcionTecnicaService:
     def registrar_recepcion_tecnica(self,fecha, hora, factura, proveedor, estadoEmbalaje,
                 condicionTransporte, quienRealiza, lote: Lote, composicion: Presentacion | Clasificaciondm, observaciones=None):
 
+        # Asegurar que 'lote' esté sincronizado con la BD antes de serializar
+        try:
+            if isinstance(lote, Lote):
+                lote.refresh_from_db()
+        except Exception:
+            pass
+
         if isinstance(composicion, Presentacion):
             objeto = Recepciontecnica.objects.create(
                 fecha = fecha,
@@ -293,11 +300,12 @@ class RecepcionTecnicaService:
                 quienrealiza = quienRealiza,
                 observaciones = observaciones,
                 id_usuario = self.id_usuario,
-                id_insumo = self.id_insumo,
+                id_insumo = composicion.id_medicamento_id,
                 id_inventarioprincipal = self.nombreInventario,
-                id_lote = self.lote, #no es el id como tal sino el numero del lote
+                id_lote = lote, #no es el id como tal sino el numero del lote
                 tipoacta = 'medicamentos'
             )
+            
             
 
             return {

@@ -13,7 +13,7 @@ class Recepciontecnica(models.Model):
     quienrealiza = models.CharField(db_column='quienRealiza', max_length=20, blank=True, null=True)  # Field name made lowercase.
     observaciones = models.CharField(max_length=200, blank=True, null=True)
     id_usuario = models.IntegerField(db_column='id_Usuario', blank=True, null=True)  # Field name made lowercase.
-    create_at = models.DateTimeField(blank=True, null=True)
+    create_at = models.DateTimeField(auto_now_add = True)
     update_at = models.DateTimeField(blank=True, null=True)
     update_by = models.IntegerField(blank=True, null=True)
     id_insumo = models.BigIntegerField(db_column='id_Insumo')  # Field name made lowercase.

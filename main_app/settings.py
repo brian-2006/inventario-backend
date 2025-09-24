@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     'RecepcionTecnica',
     'Common',
     'rest_framework',
+    'Usuarios',
 ]
 
 MIDDLEWARE = [
@@ -93,8 +94,16 @@ DATABASES = {
         'PORT': env('DB_PORT'),
         'HOST': env('DB_HOST'),
         'PASSWORD': env('DB_PASSWORD')
+    },
+    'auth_db': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': env('DB_PRODUCTION_NAME'),
+        'USER': env('DB_PRODUCTION_USER'),
+        'PASSWORD': env('DB_PRODUCTION_PASSWORD'),
+        'HOST': env('DB_PRODUCTION_HOST'),
+        'PORT': env('DB_PRODUCTION_PORT'),
     }
-}
+ }
 
 
 # Password validation

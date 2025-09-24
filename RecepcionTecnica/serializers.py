@@ -69,3 +69,8 @@ class RecepcionTecnicaDmResponseSerializer(serializers.Serializer):
     lote = LoteSerealizer()
     clasificacion  = ClasificaciondmSerealizer()
     recepcion = RecepcionTecnicaSerializer()
+
+class RecepcionTecnicaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Recepciontecnica
+        fields = '__all__'

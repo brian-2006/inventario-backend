@@ -101,19 +101,11 @@ def medicine_exists_inventory(id_medicine ,tipo_inventario: Tipoinventario, pres
 
         return in_inventory
 
-def dm_exists_inventory(idDm, id_tipo_inventario, vidaUtil = None, clasificacion = None):
+def dm_exists_inventory(idDm, id_tipo_inventario):
 
         dm = Dm.objects.get(pk = idDm)
-        clasificacionDm = Clasificaciondm.objects.get(id_dm = idDm, vidautil = vidaUtil, clasificacionriesgo = clasificacion)
-
-        #nombre_array = [dm.nombredm, clasificacionDm.clasificacionriesgo, clasificacionDm.vidautil]
-
-        #nombre_completo = ''
-        #for i in nombre_array:
-        #    if i is not None and i != '':
-        #        nombre_completo += str(i) + ' '
-
-        nombre_completo = tools.get_full_name(clasificacionDm)
+        
+        nombre_completo = dm.nombredm
         print(f"[dm_exists_inventory] nombre_completo='{nombre_completo}', tipo_inventario={id_tipo_inventario} ({getattr(id_tipo_inventario, 'id', 'sin id')})")
 
 
@@ -122,11 +114,6 @@ def dm_exists_inventory(idDm, id_tipo_inventario, vidaUtil = None, clasificacion
             id_tipoinventario = id_tipo_inventario
         ).exists()
         print(f"[dm_exists_inventory] exists? {in_inventory}")
-
-        #dic ={ 'nombreCompleto':nombre_completo,
-              #'existencia': in_inventory,
-              #'id': idDm,
-              #'clasificacion': Clasificaciondm.objects.filter(pk = idDm) }
 
         return in_inventory
     
