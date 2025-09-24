@@ -105,6 +105,8 @@ DATABASES = {
     }
  }
 
+DATABASE_ROUTERS = ['main_app.routers.AuthRouter']
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
