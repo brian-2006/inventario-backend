@@ -182,12 +182,26 @@ def sumar_cantidad_lotes(lotes: Iterable[Lote]) -> int:
         cantidad = cantidad + lote.cantidadtotal
     return cantidad
 
-def create_in_inventory(inventory: Tipoinventario, insumo: Medicamento | Dm, nombreCompleto: str, cantidad: int, precio: Decimal ):
+def create_in_inventory(inventory: Tipoinventario, insumo: Presentacion | Clasificaciondm, cantidad: int, precio: Decimal ):
 
-    objeto = Inventarioprincipal.objects.create(
-        nombrecompleto = nombreCompleto,
-        id_tipoinventario = inventory,
-        cantidadtotal = cantidad,
-        preciototal = precio
+    # El campo 'medicamento' en Inventarioprincipal es FK a Presentacion
+    # El campo 'dm' en Inventarioprincipal es FK a Clasificaciondm
+    if isinstance(insumo, Presentacion):
+
+        objeto = Inventarioprincipal.objects.create(
+            id_tipoinventario = inventory,
+            cantidadtotal = cantidad,
+            preciototal = precio,
+            medicamento = insumo
         )
-    return objeto
+        return objeto
+
+    elif isinstance(insumo, Clasificaciondm):
+        objeto = Inventarioprincipal.objects.create(
+            id_tipoinventario = inventory,
+            cantidadtotal = cantidad,
+            preciototal = precio,
+            dm = insumo
+        )
+        return objeto
+            

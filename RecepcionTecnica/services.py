@@ -3,6 +3,7 @@ from math import e
 from decimal import Decimal
 
 from django.utils.encoding import NoneType
+from django.utils import timezone
 from django.db import transaction
 
 #se importan los modelos que usaran los metodos de la clase
@@ -21,7 +22,7 @@ from . import utils as tools
 class RecepcionTecnicaService:
     
     def __init__(self, lote, fechaVencimiento, registroInvima, fechaVencimietnoInvima, cantidad, precioUnitario, fabricante,
-                id_insumo, nombreInventario, id_usuario, tipoIsumo ):
+                id_insumo, nombreInventario, tipoIsumo ):
         self.lote = lote
         self.fechaVencimiento = fechaVencimiento
         self.registroInvima = registroInvima
@@ -31,7 +32,6 @@ class RecepcionTecnicaService:
         self.fabricante = fabricante
         self.id_insumo = id_insumo
         self.nombreInventario = nombreInventario
-        self.id_usuario = id_usuario
         self.tiopoIsumo = tipoIsumo
 
     def registrar_insumo(self, nombreGenerico, estadoRegistroInvima, concentracion=None,
@@ -40,7 +40,7 @@ class RecepcionTecnicaService:
         # 1. Validar si el insumo existe o no
         insumo = self.id_insumo # variable global para hacer referencia al insumo
         lote = '' # variable global para el lote
-        usuario = selectors.get_instance(Usuarios, self.id_usuario)
+        
         
         instace =''
         if selectors.product_exists(product_id = self.id_insumo, presentacion = presentacionComercial, concentracion =concentracion, formulaFarmaceutica = formulaFarmaceutica) == 'medicamento':
@@ -194,14 +194,11 @@ class RecepcionTecnicaService:
                     nombre = nombreGenerico,
                     estado_invima = estadoRegistroInvima
                 )
-                
 
                 presentacion = tools.crear_presentacion(insumo, concentracion, formulaFarmaceutica, presentacionComercial)
 
             elif self.tiopoIsumo == 'dm':
                 insumo =tools.crear_dm(nombreGenerico)
-
-                
 
                 clasificacion = tools.create_clasificacion(insumo, clasificacionRiesgo, vidaUtil)
 
@@ -216,17 +213,19 @@ class RecepcionTecnicaService:
         if insumo.idinsumo.tipoinsumo == 'medicamento':
             if presentacion is None:
                 raise ValueError("La presentación no puede ser None para medicamentos")
-            in_inventory = selectors.medicine_exists_inventory(insumo.id, typeInventory, presentacionComercial, formulaFarmaceutica, concentracion)
-            full_name = tools.get_full_name(presentacion) #*obtener el nombre con el que se guardaria en el inventario
-            print(full_name)
+            # Verificar existencia en InventarioPrincipal con la Presentacion
+            in_inventory = selectors.insumo_exists_inventory(presentacion, typeInventory)
+            full_name = presentacion #*obtener el nombre con el que se guardaria en el inventario
+           
 
         elif insumo.idinsumo.tipoinsumo == 'dm':
             if clasificacion is None:
                 raise ValueError("La clasificación no puede ser None para dispositivos médicos")
-            in_inventory = selectors.dm_exists_inventory(insumo.id, typeInventory)
+            # Verificar existencia en InventarioPrincipal con la Clasificaciondm
+            in_inventory = selectors.insumo_exists_inventory(clasificacion, typeInventory)
             print(in_inventory)
-            full_name = str(insumo.nombredm) #*obtener el nombre con el que se guardaria en el inventario
-            print(full_name)
+            full_name = clasificacion #*obtener el nombre con el que se guardaria en el inventario
+            
 
         
         #6 si existe, se actualizan cantidades y precios totales
@@ -243,7 +242,7 @@ class RecepcionTecnicaService:
             inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
-            return [lote, presentacion]
+            return [lote, presentacion, typeInventory]
             
         elif in_inventory and insumo.idinsumo.tipoinsumo == 'dm':
 
@@ -258,7 +257,7 @@ class RecepcionTecnicaService:
             inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
-            return [lote, clasificacion]
+            return [lote, clasificacion, typeInventory]
 
             #7 si no existe, se crea un nuevo registro en inventario principal
         else: #se crea en el inventario y se agregan las cantidades
@@ -268,20 +267,22 @@ class RecepcionTecnicaService:
                 cantidad = tools.sumar_cantidad_lotes(lotes)
                 precioTotal = tools.sumar_precios_lotes(lotes) 
                 
-                inventory = tools.create_in_inventory(typeInventory, insumo, full_name, cantidad, precioTotal)
-                return [lote, presentacion]
+                inventory = tools.create_in_inventory(typeInventory, presentacion, cantidad, precioTotal)
+                return [lote, presentacion, typeInventory]
 
             elif insumo.idinsumo.tipoinsumo == 'dm': 
                 lotes = selectors.lotes_por_insumo(clasificacion)
                 cantidad = tools.sumar_cantidad_lotes(lotes)
                 precioTotal = tools.sumar_precios_lotes(lotes) 
 
-                inventory = tools.create_in_inventory(typeInventory, insumo, full_name, cantidad, precioTotal)
-                return [lote, clasificacion]
+                inventory = tools.create_in_inventory(typeInventory, clasificacion, cantidad, precioTotal)
+                return [lote, clasificacion, typeInventory]
 
 
-    def registrar_recepcion_tecnica(self,fecha, hora, factura, proveedor, estadoEmbalaje,
-                condicionTransporte, quienRealiza, lote: Lote, composicion: Presentacion | Clasificaciondm, observaciones=None):
+    def registrar_recepcion_tecnica(self,factura, proveedor, estadoEmbalaje, condicionTransporte, quienRealiza, 
+        tipo_inventario: Tipoinventario, lote: Lote, composicion: Presentacion | Clasificaciondm, observaciones=None):
+
+        usuario = Usuarios.objects.get(pk = quienRealiza)
 
         # Asegurar que 'lote' esté sincronizado con la BD antes de serializar
         try:
@@ -290,19 +291,25 @@ class RecepcionTecnicaService:
         except Exception:
             pass
 
+        # Debug de bases de datos de las instancias relacionadas
+        try:
+            print({
+                "usuario_db": getattr(usuario._state, 'db', None),
+                "tipo_inventario_db": getattr(tipo_inventario._state, 'db', None),
+                "lote_db": getattr(lote._state, 'db', None),
+            })
+        except Exception:
+            pass
+
         if isinstance(composicion, Presentacion):
-            objeto = Recepciontecnica.objects.create(
-                fecha = fecha,
-                hora = hora,
+            objeto = Recepciontecnica.objects.using('default').create(
                 numerofactura = factura,
                 proveedor = proveedor,
                 estadoembalaje = estadoEmbalaje,
                 condiciontransporte = condicionTransporte,
-                quienrealiza = quienRealiza,
+                quienrealiza = usuario,
                 observaciones = observaciones,
-                id_usuario = self.id_usuario,
-                id_insumo = composicion.id_medicamento_id,
-                id_inventarioprincipal = self.nombreInventario,
+                id_inventarioprincipal = tipo_inventario,
                 id_lote = lote, #no es el id como tal sino el numero del lote
                 tipoacta = 'medicamentos'
             )
@@ -316,19 +323,15 @@ class RecepcionTecnicaService:
             }
             
         elif isinstance(composicion, Clasificaciondm):
-            objeto = Recepciontecnica.objects.create(
-                fecha = fecha,
-                hora = hora,
+            objeto = Recepciontecnica.objects.using('default').create(
                 numerofactura = factura,
                 proveedor = proveedor,
                 estadoembalaje = estadoEmbalaje,
                 condiciontransporte = condicionTransporte,
-                quienrealiza = quienRealiza,
+                quienrealiza = usuario,
                 observaciones = observaciones,
-                id_usuario = self.id_usuario,
-                id_insumo = self.id_insumo,
-                id_inventarioprincipal = self.nombreInventario,
-                id_lote = self.lote, #no es el id como tal sino el numero del lote
+                id_inventarioprincipal = tipo_inventario,
+                id_lote = lote, #no es el id como tal sino el numero del lote
                 tipoacta = 'dispositivos medicos'
             )
        

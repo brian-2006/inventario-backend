@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.utils import timezone
 from Usuarios.models import Usuarios
 
 # Create your models here.
@@ -11,10 +11,10 @@ class Recepciontecnica(models.Model):
     proveedor = models.CharField(max_length=30, blank=True, null=True)
     estadoembalaje = models.CharField(db_column='estadoEmbalaje', max_length=20, blank=True, null=True)  # Field name made lowercase.
     condiciontransporte = models.CharField(db_column='condicionTransporte', max_length=2, blank=True, null=True)  # Field name made lowercase.
-    quienrealiza = models.ForeignKey('Usuarios.Usuarios', models.DO_NOTHING, db_column='idusuario', blank=True, null=True)  # Field name made lowercase.
+    quienrealiza = models.ForeignKey(Usuarios, models.DO_NOTHING, db_column='quienrealiza', blank=True, null=True, related_name='recepciones')  # Field name made lowercase.
     observaciones = models.CharField(max_length=200, blank=True, null=True)
-    create_at = models.DateTimeField()
-    update_at = models.DateTimeField(blank=True, null=True)
+    create_at = models.DateTimeField(auto_now_add=True)
+    update_at = models.DateTimeField(auto_now=True)
     update_by = models.IntegerField(blank=True, null=True)
     id_inventarioprincipal = models.ForeignKey('InventarioPrincipal.Tipoinventario', models.DO_NOTHING, db_column='id_InventarioPrincipal', blank=True, null=True)  # Field name made lowercase.
     id_lote = models.ForeignKey('Lote.Lote', models.DO_NOTHING, db_column='id_lote', blank=True, null=True)

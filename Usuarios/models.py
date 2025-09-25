@@ -9,8 +9,9 @@ class Usuarios(models.Model):
 
     class Meta:
         managed = False              # Django NO debe crear ni modificar esta tabla
-        db_table = 'usuario'
-        app_label = 'Usuarios'        # nombre exacto de la tabla en MySQL
+        db_table = 'usuario'        # nombre exacto de la tabla en MySQL
+        app_label = 'Usuarios'
+
 
     def __str__(self):
         return f"{self.nombre} {self.apellido}"

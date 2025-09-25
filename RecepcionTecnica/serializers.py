@@ -40,22 +40,19 @@ class CrearInsumoRequestSerealizer(serializers.Serializer):
     fecha_vencimiento_invima = serializers.DateField(required=False, allow_null=True)
 
     # Datos de recepción técnica
-    fecha = serializers.DateField(required=True)
-    hora = serializers.TimeField(required=True)
     numero_factura = serializers.CharField(required=True)
     proveedor = serializers.CharField(required=True)
     estado_embalaje = serializers.CharField(required=True)
     condicion_transporte = serializers.CharField(required=True)
-    quien_realiza = serializers.CharField(required=True)
+    quien_realiza = serializers.IntegerField(required=True)
     observaciones = serializers.CharField(required=False, allow_blank=True)
-    id_usuario = serializers.IntegerField(required=True)
     nombre_inventario = serializers.CharField(required=True)
 
 
 class RecepcionTecnicaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Recepciontecnica
-        fields = ['fecha', 'hora', 'numerofactura', 'proveedor', 'estadoembalaje', 'condiciontransporte', 'quienrealiza', 'observaciones']
+        fields = [ 'numerofactura', 'proveedor', 'estadoembalaje', 'condiciontransporte', 'quienrealiza', 'observaciones']
 
 
 #serealizer de salida

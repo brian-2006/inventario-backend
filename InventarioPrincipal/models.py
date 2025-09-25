@@ -1,5 +1,5 @@
 from django.db import models
-
+from django.utils import timezone
 # Create your models here.
 
 
@@ -7,12 +7,12 @@ from django.db import models
 class Inventarioprincipal(models.Model):
     cantidadtotal = models.IntegerField(db_column='cantidadTotal', blank=True, null=True)  # Field name made lowercase.
     preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
-    create_at = models.DateTimeField()
-    update_at = models.DateTimeField()
-    update_by = models.IntegerField(blank=True, null=True)
-    deleted_at = models.DateTimeField()
+    create_at = models.DateTimeField(auto_now_add=True)
+    update_at = models.DateTimeField(auto_now_add=True)
+    update_by = models.IntegerField()
+    deleted_at = models.DateTimeField(auto_now=True)
     deleted_by = models.IntegerField(blank=True, null=True)
-    is_deleted = models.IntegerField()
+    is_deleted = models.IntegerField(default=0)
     id_tipoinventario = models.ForeignKey('Tipoinventario', models.DO_NOTHING, db_column='id_tipoInventario', blank=True, null=True)  # Field name made lowercase.
     medicamento = models.ForeignKey('Insumo.Presentacion', models.DO_NOTHING, db_column='medicamento', blank=True, null=True)
     dm = models.ForeignKey('Insumo.Clasificaciondm', models.DO_NOTHING, db_column='dm', blank=True, null=True)

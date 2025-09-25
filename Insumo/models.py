@@ -65,3 +65,6 @@ class Clasificaciondm(models.Model):
     class Meta:
         managed = False
         db_table = 'ClasificacionDM'
+
+    def __str__(self):
+        return self.id_dm

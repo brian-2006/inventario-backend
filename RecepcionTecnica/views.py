@@ -30,7 +30,6 @@ class CrearInsumoView(APIView):
                 fabricante=data['fabricante'],
                 id_insumo=data['id_insumo'],
                 nombreInventario=data['nombre_inventario'],
-                id_usuario=data['id_usuario'],
                 tipoIsumo=data['tipo_insumo']
             )
             # Lógica para registrar insumo y recepción técnica
@@ -45,16 +44,15 @@ class CrearInsumoView(APIView):
             )
 
             if service.tiopoIsumo == 'medicamento':
-                lote, presentacion = objeto
+                lote, presentacion, tipoInventario = objeto
                 
                 instnacia = service.registrar_recepcion_tecnica(
-                    fecha = data.get('fecha'),
-                    hora = data.get('hora'),
                     factura= data.get('numero_factura'),
                     proveedor= data.get('proveedor'),
                     estadoEmbalaje=data.get('estado_embalaje'),
                     condicionTransporte=data.get('condicion_transporte'),
                     quienRealiza=data.get('quien_realiza'),
+                    tipo_inventario= tipoInventario,
                     lote= lote,
                     composicion= presentacion,
                     observaciones=data.get('observaciones'),
@@ -67,17 +65,17 @@ class CrearInsumoView(APIView):
                     return Response({"error": str(e)}, status=500)
                 
             elif service.tiopoIsumo == 'dm':
-                lote, clasificaion = objeto
+                lote, clasificaion, tipoInventario = objeto
                 
 
                 instnacia = service.registrar_recepcion_tecnica(
-                    fecha = data.get('fecha'),
-                    hora = data.get('hora'),
+
                     factura= data.get('numero_factura'),
                     proveedor= data.get('proveedor'),
                     estadoEmbalaje=data.get('estado_embalaje'),
                     condicionTransporte=data.get('condicion_transporte'),
                     quienRealiza=data.get('quien_realiza'),
+                    tipo_inventario= tipoInventario,
                     lote= lote,
                     composicion= clasificaion,
                     observaciones=data.get('observaciones'),

@@ -58,65 +58,38 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
 
 def get_id_tipo_inventario_principal(nombre: str):
     try:
-        tipoInventario = Tipoinventario.objects.get(tipo = nombre)
+        tipoInventario = Tipoinventario.objects.using('default').get(tipo = nombre)
         print(tipoInventario)
         return tipoInventario
     
-    except Inventarioprincipal.DoesNotExist:
+    except Tipoinventario.DoesNotExist:
         return None
 
-def get_inventory(nombre: str, id_tipo_inventario: Tipoinventario) -> Inventarioprincipal:
-    try:
-        objeto = Inventarioprincipal.objects.get(nombrecompleto = nombre, id_tipoinventario = id_tipo_inventario)
-        print(f'se retorna objeto: {objeto}')
-        return objeto
-    except:
-        raise ValueError('no existe o hay mas de dos registros con ese nombre ' + nombre)
+def get_inventory(composicion: Presentacion | Clasificaciondm, id_tipo_inventario: Tipoinventario) -> Inventarioprincipal:
+
+    if isinstance(composicion, Presentacion):
+        try:
+            objeto = Inventarioprincipal.objects.get(medicamento = composicion, id_tipoinventario = id_tipo_inventario)
+            print(f'se retorna objeto: {objeto}')
+            return objeto
+        except:
+            raise ValueError('no existe registro con esos datos')
+            
+    elif isinstance(composicion, Clasificaciondm):
+        try:
+            objeto = Inventarioprincipal.objects.get(dm = composicion, id_tipoinventario = id_tipo_inventario)
+            print(f'se retorna objeto: {objeto}')
+            return objeto
+        except:
+            raise ValueError('no existe registro con esos datos')
     
-def medicine_exists_inventory(id_medicine ,tipo_inventario: Tipoinventario, presentacionComercial = None, 
-                            formulaFarmaceutica = None,concentracion = None, ):
-    
-        medicamento = Medicamento.objects.get(pk = id_medicine)
-        presentacionMed = Presentacion.objects.get(id_medicamento = medicamento, presentacioncomercial = presentacionComercial, 
-                                    formulafarmaceutica = formulaFarmaceutica, concentracion = concentracion)
-
-
-        #for i in nombre_array:
-        #    if i is not None and i != '':
-        #       nombre_completo += str(i) + ' '
-
-        nombre_completo = tools.get_full_name(presentacionMed)
-        print(f"[medicine_exists_inventory] nombre_completo='{nombre_completo}', tipo_inventario={tipo_inventario} ({getattr(tipoinventario := tipo_inventario, 'id', 'sin id')})")
-
-        in_inventory = Inventarioprincipal.objects.filter(
-            nombrecompleto = nombre_completo,
-            id_tipoinventario = tipo_inventario
-        ).exists()
-        print(f"[medicine_exists_inventory] exists? {in_inventory}")
-
-
-        #dic ={ 'nombreCompleto':nombre_completo,
-              #'existencia': in_inventory,
-              #'id': id_medicine,
-              #'presentacion': Presentacion.objects.filter(pk = id_medicine)}
-
-        return in_inventory
-
-def dm_exists_inventory(idDm, id_tipo_inventario):
-
-        dm = Dm.objects.get(pk = idDm)
-        
-        nombre_completo = dm.nombredm
-        print(f"[dm_exists_inventory] nombre_completo='{nombre_completo}', tipo_inventario={id_tipo_inventario} ({getattr(id_tipo_inventario, 'id', 'sin id')})")
-
-
-        in_inventory = Inventarioprincipal.objects.filter(
-            nombrecompleto = nombre_completo,
-            id_tipoinventario = id_tipo_inventario
-        ).exists()
-        print(f"[dm_exists_inventory] exists? {in_inventory}")
-
-        return in_inventory
+def insumo_exists_inventory(composicion: Presentacion | Clasificaciondm, tipo_inventario: Tipoinventario) -> bool:
+    if isinstance(composicion, Presentacion):
+        return Inventarioprincipal.objects.filter(id_tipoinventario=tipo_inventario, medicamento=composicion).exists()
+    elif isinstance(composicion, Clasificaciondm):
+        return Inventarioprincipal.objects.filter(id_tipoinventario=tipo_inventario, dm=composicion).exists()
+    else:
+        return False
     
     
 def exists_presentation(id_medicamento, presentacion, concentracion, formulaFarmaceutica):
