@@ -9,7 +9,7 @@ from django.db import transaction
 from RecepcionTecnica.models import Recepciontecnica
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
 from Lote.models import Lote, Loteinsumo
-
+from Usuarios.models import Usuarios
 from InventarioPrincipal.models import Inventarioprincipal, Tipoinventario
 
 #se importan las demas capas
@@ -40,8 +40,7 @@ class RecepcionTecnicaService:
         # 1. Validar si el insumo existe o no
         insumo = self.id_insumo # variable global para hacer referencia al insumo
         lote = '' # variable global para el lote
-        
-
+        usuario = selectors.get_instance(Usuarios, self.id_usuario)
         
         instace =''
         if selectors.product_exists(product_id = self.id_insumo, presentacion = presentacionComercial, concentracion =concentracion, formulaFarmaceutica = formulaFarmaceutica) == 'medicamento':
