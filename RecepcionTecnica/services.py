@@ -239,7 +239,7 @@ class RecepcionTecnicaService:
             nuevo_total = tools.sumar_precios_lotes(lotes)
             
             inventory.preciototal += nuevo_total
-            inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
+            inventory.cantidadtotal = tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
             return [lote, presentacion, typeInventory]

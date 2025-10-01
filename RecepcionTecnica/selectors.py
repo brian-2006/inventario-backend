@@ -56,10 +56,9 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
     else:
         return False
 
-def get_id_tipo_inventario_principal(nombre: str):
+def get_id_tipo_inventario_principal(nombre: str) -> Tipoinventario:
     try:
-        tipoInventario = Tipoinventario.objects.using('default').get(tipo = nombre)
-        print(tipoInventario)
+        tipoInventario = Tipoinventario.objects.using('default').get(tipo = nombre) 
         return tipoInventario
     
     except Tipoinventario.DoesNotExist:

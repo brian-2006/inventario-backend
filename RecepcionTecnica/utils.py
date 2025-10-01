@@ -166,7 +166,7 @@ def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_
         raise ValueError(f'error al crear el lote: {e}')
 
 
-def sumar_precios_lotes(lotes: list[Lote]) -> Decimal:
+def sumar_precios_lotes(lotes: Iterable[Lote]) -> Decimal:
     precio_total: Decimal = Decimal("0.00")  # inicializar como Decimal
 
     for i in lotes:
@@ -175,6 +175,9 @@ def sumar_precios_lotes(lotes: list[Lote]) -> Decimal:
 
     return precio_total
 
+
+
+#suma y retorna el stock de un conjunto de lotes
 def sumar_cantidad_lotes(lotes: Iterable[Lote]) -> int:
     
     cantidad  = 0
