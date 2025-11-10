@@ -1,7 +1,9 @@
 from rest_framework.views import APIView
 from django.shortcuts import render
 from rest_framework.response import Response
-from .services import InventarioPrincipalService
+from django.http import JsonResponse
+from .services import InventarioPrincipalService, exportar_excel, exportar_excel_dm, get_semaforizacion, GenerarReporteSemaforizacion
+import json
 
 #se importan los servicios para manejar logica del negocio
 
@@ -9,6 +11,9 @@ from .services import InventarioPrincipalService
 from rest_framework import viewsets
 from InventarioPrincipal.models import Tipoinventario, Inventarioprincipal
 from InventarioPrincipal.serealizers import TipoinventarioSerializer, InventarioprincipalSerealizer
+
+from rest_framework.decorators import api_view
+from django.views.decorators.csrf import csrf_exempt
 
 class TipoinventarioViewSet(viewsets.ModelViewSet):
     queryset = Tipoinventario.objects.all()
@@ -29,3 +34,51 @@ class InventoryApiView(APIView):
             
         except Exception as e:
             return Response({'error': str(e)}, status=500)
+
+
+def generar_reporte_inventario_medicamentos(request):
+    start_date = request.GET.get('start')
+    end_date = request.GET.get('end')
+    lot_numbers_row = request.GET.get('lotNumbers')
+    try:
+        lot_numbers = json.loads(lot_numbers_row)
+    except json.JSONDecodeError:
+        lot_numbers = []
+    response = exportar_excel(startDate = start_date,  endDate =end_date, lotNumbers = lot_numbers)
+    return response
+    
+
+def generar_reporte_inventario_dispositivos_medicos(request):
+    start_date = request.GET.get('start')
+    end_date = request.GET.get('end')
+    lot_numbers_row = request.GET.get('lotNumbers')
+    try:
+        lot_numbers = json.loads(lot_numbers_row)
+    except json.JSONDecodeError:
+        lot_numbers = []
+    response = exportar_excel_dm(startDate = start_date,  endDate =end_date, lotNumbers = lot_numbers)
+    return response
+    
+def semaforizacion(request, id_inventory):
+    try:
+        data = get_semaforizacion(int(id_inventory))
+        # Devolver JSON válido según el tipo (lista o dict)
+        if isinstance(data, dict):
+            return JsonResponse(data, safe=True)
+        return JsonResponse(data, safe=False)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+    
+    # Usar DRF para request.data y Response
+def generar_reporte_semaforizacion(request):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'detail': 'Method not allowed'}, status=405)
+
+        data_str = request.GET.get('data', '{}')
+        data = json.loads(data_str)
+        # Retornar directamente el HttpResponse con el Excel
+        return GenerarReporteSemaforizacion(data)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)

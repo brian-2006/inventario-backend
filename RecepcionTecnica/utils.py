@@ -1,7 +1,7 @@
 #Se importan los tipos de datos
 from datetime import datetime, date
 from decimal import Decimal
-from typing import Iterable
+from typing import Iterable, Literal
 
 from django.db.models import ObjectDoesNotExist
 from django.template.utils import InvalidTemplateEngineError
@@ -154,7 +154,7 @@ def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_
             fechavencimiento = fecha_vencimiento,
             preciounitario = precio_unitario,
             preciototal = cantidad * precio_unitario,
-            fabricante = fabricante,
+            fabricante_id = int(fabricante),
             registroinvima = invima,
             fechavencimietnoinvima = vencimiento_invima
         )
@@ -208,3 +208,35 @@ def create_in_inventory(inventory: Tipoinventario, insumo: Presentacion | Clasif
         )
         return objeto
             
+def get_nombre_generico_by_lote(lote: Lote, tipoInsumo: Literal['medicamentos', 'dispositivos medicos']) -> dict:
+    
+    datos = {}
+    if tipoInsumo == 'medicamentos':
+        #print(f'ingresa a obtenner datos del insumo')
+        loteComposicion = Loteinsumo.objects.get(idlote = lote)
+        composicion = Presentacion.objects.get(pk = loteComposicion.id_presentacion_id)
+        formulaFarmaceutica = composicion.formulafarmaceutica
+        datos['formulaFarmaceutica'] = formulaFarmaceutica
+        concentracion = composicion.concentracion
+        datos['concentracion'] = concentracion
+        presentacion = composicion.presentacioncomercial
+        datos['presentacion'] = presentacion
+        estadoRegistroInvima = composicion.id_medicamento.estadoregistroinvima
+        datos['estadoRegistroInvima'] = estadoRegistroInvima
+        nombre_generico = composicion.id_medicamento.nombregenerico
+        datos['nombre'] = nombre_generico
+
+        return datos
+
+
+    elif tipoInsumo == 'dispositivos medicos':
+        
+        loteComposicion = Loteinsumo.objects.get(idlote = lote)
+        composicion = Clasificaciondm.objects.get(pk = loteComposicion.id_clasificaciondm_id)
+        clasificacionRiesgo = composicion.clasificacionriesgo
+        datos['clasificacionRiesgo'] = clasificacionRiesgo
+        vidaUtil = composicion.vidautil
+        datos['vidaUtil'] = vidaUtil
+        nombre_dm = composicion.id_dm.nombredm
+        datos['nombre'] = nombre_dm
+        return datos

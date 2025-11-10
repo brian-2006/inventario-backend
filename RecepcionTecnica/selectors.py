@@ -1,12 +1,13 @@
 from ast import List
 from typing import Iterable
-from typing import Type
+from typing import Type, Literal
 from django.db import models
 
 from django.db.models import QuerySet
 from django.db.models.sql import Query
 from Insumo.models import Insumo, Medicamento, Dm, Presentacion, Clasificaciondm
 from Lote.models import Lote, Loteinsumo
+from .models import Recepciontecnica
 from InventarioPrincipal.models import Inventarioprincipal, Tipoinventario
 
 #importe de funciones
@@ -155,6 +156,8 @@ def presentaciones(id_medicine):
     return presentaciones # queryset
 
 def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> Iterable[Lote]:
+    if composicion is None:
+        return []
     if isinstance(composicion, Presentacion):
 
         lotes_insumo = Loteinsumo.objects.filter(id_presentacion = composicion.id)
@@ -180,3 +183,7 @@ def get_instance(model: Type[models.Model], id: int):
     instancia = model.objects.get(pk=id)
     return instancia
     
+def get_list_recepcion(tipoRecepcion: Literal['medicamentos', 'dispositivos medicos']) -> Iterable[Recepciontecnica]: 
+    
+    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion)
+    return recepciones

@@ -1,6 +1,9 @@
 from django.db import models
 from django.utils import timezone
 # Create your models here.
+from typing import Iterable
+from decimal import Decimal
+from Lote.models import Lote
 
 
 
@@ -20,6 +23,16 @@ class Inventarioprincipal(models.Model):
     class Meta:
         managed = False
         db_table = 'InventarioPrincipal'
+
+    @property
+    def cantidadTotal(self, lotes: Iterable[Lote]):
+        precio_total: Decimal = Decimal("0.00")  # inicializar como Decimal
+
+        for i in lotes:
+            if i.preciototal is not None:  # por si hay nulos en la BD
+                precio_total += Decimal(i.preciototal)
+
+        return precio_total
 
 
 

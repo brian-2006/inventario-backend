@@ -1,10 +1,15 @@
 #se importan tipos de datos
 from math import e
+import pandas as pd
 from decimal import Decimal
+from typing import List, Dict, Any, Literal, Iterable
 
 from django.utils.encoding import NoneType
 from django.utils import timezone
 from django.db import transaction
+from django.utils.dateparse import parse_date
+from django.http import HttpResponse
+
 
 #se importan los modelos que usaran los metodos de la clase
 from RecepcionTecnica.models import Recepciontecnica
@@ -254,7 +259,7 @@ class RecepcionTecnicaService:
             nuevo_total = tools.sumar_precios_lotes(lotes)
             
             inventory.preciototal += nuevo_total
-            inventory.cantidadtotal += tools.sumar_cantidad_lotes(lotes)
+            inventory.cantidadtotal = tools.sumar_cantidad_lotes(lotes)
             inventory.save()
 
             return [lote, clasificacion, typeInventory]
@@ -304,7 +309,7 @@ class RecepcionTecnicaService:
         if isinstance(composicion, Presentacion):
             objeto = Recepciontecnica.objects.using('default').create(
                 numerofactura = factura,
-                proveedor = proveedor,
+                proveedor_id = int(proveedor),
                 estadoembalaje = estadoEmbalaje,
                 condiciontransporte = condicionTransporte,
                 quienrealiza = usuario,
@@ -325,7 +330,7 @@ class RecepcionTecnicaService:
         elif isinstance(composicion, Clasificaciondm):
             objeto = Recepciontecnica.objects.using('default').create(
                 numerofactura = factura,
-                proveedor = proveedor,
+                proveedor_id = int(proveedor),
                 estadoembalaje = estadoEmbalaje,
                 condiciontransporte = condicionTransporte,
                 quienrealiza = usuario,
@@ -341,3 +346,358 @@ class RecepcionTecnicaService:
                 "lote": lote,            # instancia de Lote
                 "clasificacion": composicion # instancia de Presentacion o Clasificaciondm
             }
+
+
+def get_recepcion_rows(recepciones: Iterable[Recepciontecnica], tipoInsumo: Literal['medicamentos', 'dispositivos medicos']) ->List[Dict[str, Any]]:
+    cont = 0
+    if tipoInsumo == 'medicamentos':
+        json = []
+        print(f'se ingresa a medicamentos {cont} vez \n'  )
+        cont += 1
+
+        for i in recepciones:
+            datos = tools.get_nombre_generico_by_lote(i.id_lote, tipoInsumo)
+            #print(f'se obtienen datos {datos} \n')
+            json.append({
+                'fecha': i.fecha,
+                'hora': i.hora,
+                'numeroFactura': i.numerofactura,
+                'proveedor': str(i.proveedor),
+                'nombre': datos['nombre'],
+                'formulaFarmaceutica': datos['formulaFarmaceutica'],
+                'concentracion': datos['concentracion'],
+                'presentacion': datos['presentacion'],
+                'laboratorio': str(i.id_lote.fabricante),
+                'lote': str(i.id_lote),
+                'fechavencimiento': i.id_lote.fechavencimiento,
+                'registroInvima': i.id_lote.registroinvima,
+                'fechaVencimientoRegistroInvima': i.id_lote.fechavencimietnoinvima,
+                'estadoRegistroInvima': datos['estadoRegistroInvima'],
+                'cantidad': i.id_lote.cantidadtotal,
+                'precioUnitario': i.id_lote.preciounitario,
+                'estadoEmbalaje': i.estadoembalaje,
+                'condicionTransporte': i.condiciontransporte,
+                'quienRealiza': str(i.quienrealiza),
+                'observaciones': i.observaciones,
+                'idInventarioPrincipal': str(i.id_inventarioprincipal),
+                'tipoActa': i.tipoacta
+
+            })
+            cont += 1
+            print(f'se agrega a json {json} por {cont} vez \n ')
+        return json
+
+    elif tipoInsumo == 'dispositivos medicos':
+        json = []
+        print('se ingresa a dispositivos medicos \n' )
+
+        for i in recepciones:
+            datos = tools.get_nombre_generico_by_lote(i.id_lote, tipoInsumo)
+            #print(f'se obtienen datos {datos} \n')
+            json.append({
+                'fecha': i.fecha,
+                'hora': i.hora,
+                'numeroFactura': i.numerofactura,
+                'proveedor': str(i.proveedor),
+                'laboratorio': str(i.id_lote.fabricante),
+                'nombre': datos['nombre'],
+                'vidaUtil': datos['vidaUtil'],
+                'clasificacionRiesgo': datos['clasificacionRiesgo'],
+                'lote': str(i.id_lote),
+                'fechavencimiento': i.id_lote.fechavencimiento,
+                'registroInvima': i.id_lote.registroinvima,
+                'fechaVencimientoRegistroInvima': i.id_lote.fechavencimietnoinvima,
+                'cantidad': i.id_lote.cantidadtotal,
+                'precioUnitario': i.id_lote.preciounitario,
+                'estadoEmbalaje': i.estadoembalaje,
+                'condicionTransporte': i.condiciontransporte,
+                'quienRealiza': str(i.quienrealiza),
+                'observaciones': i.observaciones,
+                'idInventarioPrincipal': str(i.id_inventarioprincipal),
+                'tipoActa': i.tipoacta
+
+            })
+            # cont += 1
+            # print(f'se agrega a json {json} por {cont} vez \n ')
+        return json
+
+
+
+def generar_reporte(startDate, endDate, searchTerm):
+    # # 1️⃣ Obtener los filtros
+    start = startDate
+    end = endDate
+    q = searchTerm
+
+    # 2️⃣ Convertir fechas
+    start_date = pd.to_datetime(start) if start else None
+    end_date = pd.to_datetime(end) if end else None
+    print(start_date)
+    print(end_date)
+    print(type(start_date))
+    print(type(end_date))
+
+    # 3️⃣ Construir queryset dinámico
+    queryset = Recepciontecnica.objects.filter(tipoacta = "medicamentos").values(
+        #atributos de recepcion
+        'fecha',
+        'hora',
+        'numerofactura',
+        'proveedor__nombreproveedor', #Proveedor
+        'id_lote__loteinsumo__id_presentacion__id_medicamento__nombregenerico', #nombre de registro
+        'id_lote__loteinsumo__id_presentacion__concentracion', #concentracion
+        'id_lote__loteinsumo__id_presentacion__formulafarmaceutica', #froma farmaceutica
+        'id_lote__fabricante__nombrelaboratorio', #Laboratorio
+        'id_lote__loteinsumo__id_presentacion__presentacioncomercial', #presentacion comercial
+        'id_lote__numerolote', #lote
+        'id_lote__fechavencimiento', #fecha vencimiento lote
+        'id_lote__registroinvima', #registro invima
+        'id_lote__fechavencimietnoinvima', #fcha vencimiento invima
+        'id_lote__loteinsumo__id_presentacion__id_medicamento__estadoregistroinvima', #estado registro invima
+        'id_lote__cantidadtotal',#cantidad
+        'estadoembalaje', #estado embalaje
+        'condiciontransporte', #condicion transporte
+         #atributos de usuario
+        'quienrealiza', #quien realiza
+        'observaciones', #observaciones
+        'tipoacta', #tipo acta
+       
+        'id_inventarioprincipal__nombre', #nombre inventario
+        
+        #atributos de lote
+        'id_lote__preciounitario', #precio unitario
+        'id_lote__preciototal', #precio total
+        #atributos inventario
+        
+    )
+    print(f"queryset: {queryset}")
+
+    if start_date and end_date == None:
+        current_date = pd.Timestamp.today().normalize()
+        queryset = queryset.filter(fecha__range=(start_date, current_date))
+        print(f"query con fechas cuando enddate no esta definido: {queryset}")
+
+    if end_date and start_date == None:
+        fecha_inicio_defecto = pd.to_datetime("1970-01-01")
+
+        queryset = queryset.filter(fecha__range =(fecha_inicio_defecto, end_date))
+        print(f"queryset cuando no especifica fecha de inicio")
+
+    if start_date and end_date:
+        queryset = queryset.filter(fecha__range=(start_date, end_date))
+        print(f"queryset con fechas:{queryset}")
+    if q:
+        queryset = queryset.filter(id_lote__loteinsumo__id_presentacion__id_medicamento__nombregenerico__istartswith=q)
+        print(f"queryset con proveedor:{queryset}")
+
+    fields = [
+        'FECHA',
+        'HORA',
+        'NUMERO DE FACTURA',                         # si es DateField, no tiene TZ
+        'PROVEEDOR',                          # TimeField tampoco
+        'NOMBRE GENERICO',
+        'CONCENTRACION',
+        'FORMA FARMACEUTICA',
+        'LABORATORIO',
+        'PRESENTACION COMERCIAL',
+        'LOTE',
+        'FECHA VENCIMIENTO LOTE',
+        'REGISTRO INVIMA',
+        'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'ESTADO REGISTRO INVIMA',
+        'CANTIDAD',
+        'ESTADO EMBALAJE',
+        'CONDICION TRANSPORTE',
+        'QUIEN REALIZA',
+        'OBSERVACIONES',
+        'TIPO ACTA',
+        'TIPO INVENTARIO PRINCIPAL',
+        'PRECIO UNITARIO',
+        'PRECIO TOTAL',
+    ]
+
+    rows = list(queryset)
+    columns_map = {
+        'fecha': 'FECHA',
+        'hora': 'HORA',
+        'numerofactura': 'NUMERO DE FACTURA',
+        'proveedor__nombreproveedor': 'PROVEEDOR',
+        'id_lote__loteinsumo__id_presentacion__id_medicamento__nombregenerico': 'NOMBRE GENERICO',
+        'id_lote__loteinsumo__id_presentacion__concentracion': 'CONCENTRACION',
+        'id_lote__loteinsumo__id_presentacion__formulafarmaceutica': 'FORMA FARMACEUTICA',
+        'id_lote__fabricante__nombrelaboratorio': 'LABORATORIO',
+        'id_lote__loteinsumo__id_presentacion__presentacioncomercial': 'PRESENTACION COMERCIAL',
+        'id_lote__numerolote': 'LOTE',
+        'id_lote__fechavencimiento': 'FECHA VENCIMIENTO LOTE',
+        'id_lote__registroinvima': 'REGISTRO INVIMA',
+        'id_lote__fechavencimietnoinvima': 'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'id_lote__loteinsumo__id_presentacion__id_medicamento__estadoregistroinvima': 'ESTADO REGISTRO INVIMA',
+        'id_lote__cantidadtotal': 'CANTIDAD',
+        'estadoembalaje': 'ESTADO EMBALAJE',
+        'condiciontransporte': 'CONDICION TRANSPORTE',
+        'quienrealiza': 'QUIEN REALIZA',
+        'observaciones': 'OBSERVACIONES',
+        'tipoacta': 'TIPO ACTA',
+        'id_inventarioprincipal__nombre': 'TIPO INVENTARIO PRINCIPAL',
+        'id_lote__preciounitario': 'PRECIO UNITARIO',
+        'id_lote__preciototal': 'PRECIO TOTAL',
+    }
+
+    df = pd.DataFrame(rows)
+    if not df.empty:
+        df = df.rename(columns=columns_map)
+        # Asegurar orden de columnas y que existan todas aunque falten algunos campos
+        for col in fields:
+            if col not in df.columns:
+                df[col] = None
+        df = df[fields]
+    print(df)
+
+    # 5️⃣ Crear respuesta Excel
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = f'attachment; filename="reporte_recepcion_tecnica_medicamentos_{start}_{end}.xlsx"'
+
+    df.to_excel(response, index=False)
+    return response
+
+
+
+
+def generar_reporte_dispositivos_medicos(startDate, endDate, searchTerm):
+    # # 1️⃣ Obtener los filtros
+    start = startDate
+    end = endDate
+    q = searchTerm
+
+    # 2️⃣ Convertir fechas
+    start_date = pd.to_datetime(start) if start else None
+    end_date = pd.to_datetime(end) if end else None
+    print(start_date)
+    print(end_date)
+    print(type(start_date))
+    print(type(end_date))
+
+    # 3️⃣ Construir queryset dinámico
+    queryset = Recepciontecnica.objects.filter(tipoacta = "dispositivos medicos").values(
+        #atributos de recepcion
+        'fecha',
+        'hora',
+        'numerofactura',
+        'proveedor__nombreproveedor', #Proveedor
+        'id_lote__loteinsumo__id_clasificaciondm__id_dm__nombredm', #nombre de registro
+        #'id_lote__loteinsumo__id_clasificaciondm__concentracion', #concentracion
+        #'id_lote__loteinsumo__id_presentacion__formulafarmaceutica', #froma farmaceutica
+        'id_lote__fabricante__nombrelaboratorio', #Laboratorio
+        #'id_lote__loteinsumo__id_presentacion__presentacioncomercial', #presentacion comercial
+        'id_lote__numerolote', #lote
+        'id_lote__fechavencimiento', #fecha vencimiento lote
+        'id_lote__registroinvima', #registro invima
+        'id_lote__fechavencimietnoinvima', #fcha vencimiento invima
+        #'id_lote__loteinsumo__id_clasificaciondm__id_dm__estadoregistroinvima', #estado registro invima
+        'id_lote__loteinsumo__id_clasificaciondm__clasificacionriesgo', #clasificacion de riesgo
+        'id_lote__loteinsumo__id_clasificaciondm__vidautil', #vida util
+        'id_lote__cantidadtotal',#cantidad
+        'estadoembalaje', #estado embalaje
+        'condiciontransporte', #condicion transporte
+         #atributos de usuario
+        'quienrealiza', #quien realiza
+        'observaciones', #observaciones
+        'tipoacta', #tipo acta
+       
+        'id_inventarioprincipal__nombre', #nombre inventario
+        
+        #atributos de lote
+        'id_lote__preciounitario', #precio unitario
+        'id_lote__preciototal', #precio total
+        #atributos inventario
+        
+    )
+    print(f"queryset: {queryset}")
+
+    if start_date and end_date == None:
+        current_date = pd.Timestamp.today().normalize()
+        queryset = queryset.filter(fecha__range=(start_date, current_date))
+        print(f"query con fechas cuando enddate no esta definido: {queryset}")
+
+    if end_date and start_date == None:
+        fecha_inicio_defecto = pd.to_datetime("1970-01-01")
+
+        queryset = queryset.filter(fecha__range =(fecha_inicio_defecto, end_date))
+        print(f"queryset cuando no especifica fecha de inicio")
+
+    if start_date and end_date:
+        queryset = queryset.filter(fecha__range=(start_date, end_date))
+        print(f"queryset con fechas:{queryset}")
+    if q:
+        queryset = queryset.filter(id_lote__loteinsumo__id_clasificaciondm__id_dm__nombredm__istartswith=q)
+        print(f"queryset con proveedor:{queryset}")
+
+    fields = [
+        'FECHA',
+        'HORA',
+        'NUMERO DE FACTURA',                         # si es DateField, no tiene TZ
+        'PROVEEDOR',                          # TimeField tampoco
+        'NOMBRE DM',
+        'FABRICANTE',
+        'LOTE',
+        'FECHA VENCIMIENTO LOTE',
+        'REGISTRO INVIMA',
+        'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'CLASIFICACION RIESGO',
+        'VIDA UTIL',
+        'CANTIDAD',
+        'ESTADO EMBALAJE',
+        'CONDICION TRANSPORTE',
+        'QUIEN REALIZA',
+        'OBSERVACIONES',
+        'TIPO ACTA',
+        'TIPO INVENTARIO PRINCIPAL',
+        'PRECIO UNITARIO',
+        'PRECIO TOTAL',
+    ]
+
+    rows = list(queryset)
+    columns_map = {
+        'fecha': 'FECHA',
+        'hora': 'HORA',
+        'numerofactura': 'NUMERO DE FACTURA',
+        'proveedor__nombreproveedor': 'PROVEEDOR',
+        'id_lote__loteinsumo__id_clasificaciondm__id_dm__nombredm': 'NOMBRE DM',
+        'id_lote__fabricante__nombrelaboratorio': 'FABRICANTE',
+        'id_lote__numerolote': 'LOTE',
+        'id_lote__fechavencimiento': 'FECHA VENCIMIENTO LOTE',
+        'id_lote__registroinvima': 'REGISTRO INVIMA',
+        'id_lote__fechavencimietnoinvima': 'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'id_lote__loteinsumo__id_clasificaciondm__clasificacionriesgo': 'CLASIFICACION RIESGO',
+        'id_lote__loteinsumo__id_clasificaciondm__vidautil': 'VIDA UTIL',
+        'id_lote__cantidadtotal': 'CANTIDAD',
+        'estadoembalaje': 'ESTADO EMBALAJE',
+        'condiciontransporte': 'CONDICION TRANSPORTE',
+        'quienrealiza': 'QUIEN REALIZA',
+        'observaciones': 'OBSERVACIONES',
+        'tipoacta': 'TIPO ACTA',
+        'id_inventarioprincipal__nombre': 'TIPO INVENTARIO PRINCIPAL',
+        'id_lote__preciounitario': 'PRECIO UNITARIO',
+        'id_lote__preciototal': 'PRECIO TOTAL',
+    }
+
+    df = pd.DataFrame(rows)
+    if not df.empty:
+        df = df.rename(columns=columns_map)
+        # Asegurar orden de columnas y que existan todas aunque falten algunos campos
+        for col in fields:
+            if col not in df.columns:
+                df[col] = None
+        df = df[fields]
+    print(df)
+
+    # 5️⃣ Crear respuesta Excel
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = f'attachment; filename="reporte_recepcion_tecnica_medicamentos_{start}_{end}.xlsx"'
+
+    df.to_excel(response, index=False)
+    return response

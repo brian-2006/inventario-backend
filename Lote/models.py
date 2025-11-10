@@ -13,7 +13,7 @@ class Lote(models.Model):
     fechavencimiento = models.DateField(db_column='fechaVencimiento', blank=True, null=True)  # Field name made lowercase.
     preciounitario = models.DecimalField(db_column='precioUnitario', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
     preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.  
-    fabricante = models.CharField(max_length=50, blank=True, null=True)
+    fabricante = models.ForeignKey('Laboratorio', models.DO_NOTHING, db_column='fabricante', blank=True, null=True)
     registroinvima = models.CharField(db_column='registroInvima', max_length=50, blank=True, null=True)  # Field name made lowercase.
     fechavencimietnoinvima = models.DateField(db_column='fechaVencimietnoInvima', blank=True, null=True)  # Field name made lowercase.
 
@@ -45,3 +45,13 @@ class Loteinsumo(models.Model):
     class Meta:
         managed = False
         db_table = 'LoteInsumo'
+
+class Laboratorio(models.Model):
+    nombrelaboratorio = models.CharField(db_column='nombreLaboratorio', max_length=70)  # Field name made lowercase.
+
+    class Meta:
+        managed = False
+        db_table = 'laboratorio'
+
+    def __str__(self):
+        return str(self.nombrelaboratorio)

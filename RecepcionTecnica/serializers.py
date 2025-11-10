@@ -35,13 +35,13 @@ class CrearInsumoRequestSerealizer(serializers.Serializer):
     cantidad = serializers.IntegerField(required=True)
     fecha_vencimiento = serializers.DateField(required=True)
     precio_unitario = serializers.DecimalField(max_digits=10, decimal_places=2)
-    fabricante = serializers.CharField(required=True)
+    fabricante = serializers.IntegerField(required=True)
     registro_invima = serializers.CharField(required=False, allow_blank=True)
     fecha_vencimiento_invima = serializers.DateField(required=False, allow_null=True)
 
     # Datos de recepción técnica
     numero_factura = serializers.CharField(required=True)
-    proveedor = serializers.CharField(required=True)
+    proveedor = serializers.IntegerField(required=True)
     estado_embalaje = serializers.CharField(required=True)
     condicion_transporte = serializers.CharField(required=True)
     quien_realiza = serializers.IntegerField(required=True)

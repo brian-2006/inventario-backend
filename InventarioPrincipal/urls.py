@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import TipoinventarioViewSet, InventarioprincipalViewSet, InventoryApiView
+from .views import TipoinventarioViewSet, InventarioprincipalViewSet, InventoryApiView, generar_reporte_inventario_medicamentos, generar_reporte_inventario_dispositivos_medicos, semaforizacion, generar_reporte_semaforizacion
+from . import views
 
 router = DefaultRouter()
 router.register(r'tipoinventarios', TipoinventarioViewSet, basename='tipoinventario')
@@ -9,4 +10,8 @@ router.register(r'inventarioprincipal', InventarioprincipalViewSet, basename='in
 urlpatterns = [
     path('', include(router.urls)),
     path('getInventoryRowsJson/<str:nombre_tipo_inventario>/', InventoryApiView.as_view(), name='inventario'),
+    path('exportarExcelInventario/', views.generar_reporte_inventario_medicamentos, name='exportar_excel_inventario_medicamentos'),
+    path('exportarExcelInventarioDM/', views.generar_reporte_inventario_dispositivos_medicos, name='exportar_excel_inventario_dispositivos_medicos'),
+    path('semaforizacion/<int:id_inventory>/', views.semaforizacion, name = 'semaforizacion'),
+    path('reporteSemaforizacion/', views.generar_reporte_semaforizacion, name = "reporte semaforizacion"),
 ]

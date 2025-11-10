@@ -68,3 +68,36 @@ class Clasificaciondm(models.Model):
 
     def __str__(self):
         return str(self.id_dm)
+
+
+
+#Tablas catalogo
+class Concentracion(models.Model):
+    concentracion = models.CharField(max_length=70)
+
+    class Meta:
+        managed = False
+        db_table = 'Concentracion'
+
+    def __str__(self):
+        return self.concentracion
+
+class Formafarmaceutica(models.Model):
+    nombreforma = models.CharField(db_column='nombreForma', max_length=70)  # Field name made lowercase.
+
+    class Meta:
+        managed = False
+        db_table = 'FormaFarmaceutica'
+
+    def __str__(self):
+        return self.nombreforma
+
+class Presentacioncomercial(models.Model):
+    nombrepresentacion = models.CharField(db_column='nombrePresentacion', max_length=70)  # Field name made lowercase.
+
+    class Meta:
+        managed = False
+        db_table = 'PresentacionComercial'
+
+    def __str__(self):
+        return self.nombrepresentacion
