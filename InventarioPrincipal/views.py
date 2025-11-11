@@ -2,7 +2,7 @@ from rest_framework.views import APIView
 from django.shortcuts import render
 from rest_framework.response import Response
 from django.http import JsonResponse
-from .services import InventarioPrincipalService, exportar_excel, exportar_excel_dm, get_semaforizacion, GenerarReporteSemaforizacion
+from .services import InventarioPrincipalService, exportar_excel, exportar_excel_dm, get_semaforizacion, GenerarReporteSemaforizacion, GenerarReporteSemaforizacionDm
 import json
 
 #se importan los servicios para manejar logica del negocio
@@ -80,5 +80,17 @@ def generar_reporte_semaforizacion(request):
         data = json.loads(data_str)
         # Retornar directamente el HttpResponse con el Excel
         return GenerarReporteSemaforizacion(data)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
+
+def generar_reporte_semaforizacion_dm(request):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'detail': 'Method not allowed'}, status=405)
+
+        data_str = request.GET.get('data', '{}')
+        data = json.loads(data_str)
+        # Retornar directamente el HttpResponse con el Excel
+        return GenerarReporteSemaforizacionDm(data)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)

@@ -693,7 +693,7 @@ def generar_reporte_dispositivos_medicos(startDate, endDate, searchTerm):
         df = df[fields]
     print(df)
 
-    # 5️⃣ Crear respuesta Excel
+
     response = HttpResponse(
         content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )

@@ -419,3 +419,51 @@ def GenerarReporteSemaforizacion(data):
     df.to_excel(response, index=False)
     return response
 
+def GenerarReporteSemaforizacionDm(data):
+    vencidos = data['vencidos']
+    menos_15_dias = data['menos_15_dias']
+    menos_3_meses = data['menos_3_meses']
+    tres_meses_un_año = data['tres_meses_un_año']
+
+    print("se guardan los datos")
+
+
+    full_data = (
+        vencidos + menos_15_dias + menos_3_meses + tres_meses_un_año
+    )
+
+    df = pd.DataFrame(full_data)
+
+    column_map = {
+            "idlote__numerolote": "Lote",
+            "idlote__fechavencimiento": "Fecha vencimiento",
+            "id_clasificaciondm__id_dm__nombredm": "Nombre",
+            "idlote__fabricante__nombrelaboratorio": "Laboratorio",
+            "idlote__cantidadtotal": "Cantidad total",
+            "idlote__preciounitario": "Precio unitario",
+            "idlote__preciototal": "Precio total",
+            "idlote__registroinvima": "Invima",
+            "idlote__fechavencimietnoinvima": "Vencimiento invima",
+            "id_clasificaciondm__clasificacionriesgo": "Clasificacion riesgo",
+            "id_clasificaciondm__vidautil": "Vida util"
+    }
+
+    df = df.rename(columns=column_map)
+
+    ordered_columns = [
+        "Lote", "Fecha vencimiento", "Nombre", "Laboratorio", "Cantidad total",
+        "Precio unitario", "Precio total", "Invima", "Vencimiento invima", "Clasificacion riesgo", "Vida util"
+    ]
+    df = df[ordered_columns]
+
+    print(df)
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        f'attachment; filename="reporte_semaforizacion_dispositivos_medicos.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
+
