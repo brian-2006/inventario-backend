@@ -13,6 +13,7 @@ import pandas as pd
 from django.http import HttpResponse
 from django.utils.dateparse import parse_date
 from RecepcionTecnica.models import Recepciontecnica
+from . import selectors as inv_selectors
 
 #se importan lo modelos necesarios
 from Lote.models import Lote, Loteinsumo
@@ -35,6 +36,27 @@ class InventarioPrincipalService:
         }
 
 
+def get_reposicion_data(id_inventory: int) -> list[dict]:
+    """Servicio que delega al selector y retorna la lista de objetos para reposición."""
+    return inv_selectors.get_inventory_reposicion(id_inventory)
+
+def reporte_reposicion(data):
+    """Genera un archivo Excel a partir de la lista de objetos enviada por el front."""
+    if not isinstance(data, list):
+        data = []
+
+    df = pd.DataFrame(data)
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="reporte_reposicion.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
+    
+   
 
 # Reporte desde lista de números de lote proporcionados por el front
 def exportar_excel(startDate: str | None, endDate: str | None, lotNumbers):

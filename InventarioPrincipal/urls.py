@@ -1,6 +1,15 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import TipoinventarioViewSet, InventarioprincipalViewSet, InventoryApiView, generar_reporte_inventario_medicamentos, generar_reporte_inventario_dispositivos_medicos, semaforizacion, generar_reporte_semaforizacion, generar_reporte_semaforizacion_dm
+from .views import( TipoinventarioViewSet, 
+InventarioprincipalViewSet, 
+InventoryApiView, 
+generar_reporte_inventario_medicamentos, 
+generar_reporte_inventario_dispositivos_medicos, 
+semaforizacion, 
+generar_reporte_semaforizacion, 
+generar_reporte_semaforizacion_dm, 
+reposicion,
+reporte_reposicion)
 from . import views
 
 router = DefaultRouter()
@@ -15,4 +24,6 @@ urlpatterns = [
     path('semaforizacion/<int:id_inventory>/', views.semaforizacion, name = 'semaforizacion'),
     path('reporteSemaforizacion/', views.generar_reporte_semaforizacion, name = "reporte semaforizacion"),
     path('reporteSemaforizacionDM/', views.generar_reporte_semaforizacion_dm, name = "reporte semaforizacion dm"),
+    path('reposicion/<int:id_inventory>/', views.reposicion, name='reposicion'),
+    path('reporteReposicion/', views.reporte_reposicion, name='reporte_reposicion'),
 ]

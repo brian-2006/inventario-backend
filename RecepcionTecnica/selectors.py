@@ -185,5 +185,5 @@ def get_instance(model: Type[models.Model], id: int):
     
 def get_list_recepcion(tipoRecepcion: Literal['medicamentos', 'dispositivos medicos']) -> Iterable[Recepciontecnica]: 
     
-    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion)
+    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion).order_by('-create_at')
     return recepciones

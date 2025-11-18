@@ -2,7 +2,17 @@ from rest_framework.views import APIView
 from django.shortcuts import render
 from rest_framework.response import Response
 from django.http import JsonResponse
-from .services import InventarioPrincipalService, exportar_excel, exportar_excel_dm, get_semaforizacion, GenerarReporteSemaforizacion, GenerarReporteSemaforizacionDm
+from .services import (
+    InventarioPrincipalService,
+    exportar_excel,
+    exportar_excel_dm,
+    get_semaforizacion,
+    GenerarReporteSemaforizacion,
+    GenerarReporteSemaforizacionDm,
+    get_reposicion_data,
+    reporte_reposicion as servicio_reporte_reposicion,
+)
+
 import json
 
 #se importan los servicios para manejar logica del negocio
@@ -35,6 +45,26 @@ class InventoryApiView(APIView):
         except Exception as e:
             return Response({'error': str(e)}, status=500)
 
+
+def reposicion(request, id_inventory: int):
+    try:
+        data = get_reposicion_data(int(id_inventory))
+        return JsonResponse(data, safe=False)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+def reporte_reposicion(request):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'detail': 'Method not allowed'}, status=405)
+
+        data_str = request.GET.get('data', '[]')
+        data = json.loads(data_str)
+
+        # Retornar directamente el HttpResponse con el Excel
+        return servicio_reporte_reposicion(data)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
 
 def generar_reporte_inventario_medicamentos(request):
     start_date = request.GET.get('start')

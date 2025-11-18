@@ -214,6 +214,7 @@ def get_nombre_generico_by_lote(lote: Lote, tipoInsumo: Literal['medicamentos', 
     if tipoInsumo == 'medicamentos':
         #print(f'ingresa a obtenner datos del insumo')
         loteComposicion = Loteinsumo.objects.get(idlote = lote)
+        print(f'\n {loteComposicion} \n')
         composicion = Presentacion.objects.get(pk = loteComposicion.id_presentacion_id)
         formulaFarmaceutica = composicion.formulafarmaceutica
         datos['formulaFarmaceutica'] = formulaFarmaceutica
