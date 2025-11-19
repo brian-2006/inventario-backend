@@ -28,7 +28,7 @@ class Recepciontecnica(models.Model):
     update_at = models.DateTimeField(auto_now=True)
     update_by = models.IntegerField(blank=True, null=True)
     id_inventarioprincipal = models.ForeignKey('InventarioPrincipal.Tipoinventario', models.DO_NOTHING, db_column='id_InventarioPrincipal', blank=True, null=True)  # Field name made lowercase.
-    id_lote = models.ForeignKey('Lote.Lote', models.DO_NOTHING, db_column='id_lote', blank=True, null=True)
+    id_lote = models.ForeignKey('Lote.Lote', on_delete=models.CASCADE, db_column='id_lote', blank=True, null=True)
     tipoacta = models.CharField(db_column='tipoActa', max_length=20)  # Field name made lowercase.
 
     class Meta:
