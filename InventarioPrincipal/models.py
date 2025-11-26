@@ -22,7 +22,7 @@ class Inventarioprincipal(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'InventarioPrincipal'
+        db_table = 'inventarioprincipal'
 
     @property
     def cantidadTotal(self, lotes: Iterable[Lote]):
@@ -42,7 +42,7 @@ class Tipoinventario(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'tipoInventario'
+        db_table = 'tipoinventario'
 
     def __str__(self):
         return self.nombre

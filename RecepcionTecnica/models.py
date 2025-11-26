@@ -33,4 +33,4 @@ class Recepciontecnica(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'RecepcionTecnica'
+        db_table = 'recepciontecnica'

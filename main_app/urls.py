@@ -24,4 +24,5 @@ urlpatterns = [
     path('recepcionTecnica/', include('RecepcionTecnica.urls')),
     path('inventarioPrincipal/', include('InventarioPrincipal.urls')),
     path('lote/', include('Lote.urls')),
+    path('request/', include('Request.urls')),
 ]

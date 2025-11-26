@@ -44,7 +44,7 @@ class Loteinsumo(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'LoteInsumo'
+        db_table = 'loteinsumo'
 
 class Laboratorio(models.Model):
     nombrelaboratorio = models.CharField(db_column='nombreLaboratorio', max_length=70)  # Field name made lowercase.

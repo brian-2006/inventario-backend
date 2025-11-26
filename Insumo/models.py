@@ -34,7 +34,7 @@ class Presentacion(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'Presentacion'
+        db_table = 'presentacion'
 
     def __str__(self):
         name = ""
@@ -64,7 +64,7 @@ class Clasificaciondm(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'ClasificacionDM'
+        db_table = 'clasificaciondm'
 
     def __str__(self):
         return str(self.id_dm)
@@ -77,7 +77,7 @@ class Concentracion(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'Concentracion'
+        db_table = 'concentracion'
 
     def __str__(self):
         return self.concentracion
@@ -87,7 +87,7 @@ class Formafarmaceutica(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'FormaFarmaceutica'
+        db_table = 'formafarmaceutica'
 
     def __str__(self):
         return self.nombreforma
@@ -97,7 +97,7 @@ class Presentacioncomercial(models.Model):
 
     class Meta:
         managed = False
-        db_table = 'PresentacionComercial'
+        db_table = 'presentacioncomercial'
 
     def __str__(self):
         return self.nombrepresentacion

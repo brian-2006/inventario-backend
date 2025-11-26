@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'Usuarios',
     'InventarioPrincipal',
+    'Request',
 ]
 
 MIDDLEWARE = [
@@ -92,11 +93,11 @@ WSGI_APPLICATION = 'main_app.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': env('DB_NAME'),
-        'USER': env('DB_USER'),
-        'PORT': env('DB_PORT'),
-        'HOST': env('DB_HOST'),
-        'PASSWORD': env('DB_PASSWORD')
+        'NAME': env('DB_NAME_ALMACEN_CLOUD'),
+        'USER': env('DB_USER_ALMACEN_CLOUD'),
+        'PORT': env('DB_PORT_ALMACEN_CLOUD'),
+        'HOST': env('DB_HOST_ALMACEN_CLOUD'),
+        'PASSWORD': env('DB_PASSWORD_ALMACEN_CLOUD')
     },
     'auth_db': {
         'ENGINE': 'django.db.backends.mysql',
