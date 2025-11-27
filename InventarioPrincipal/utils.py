@@ -70,7 +70,7 @@ def get_list_inventory_lot_rows(nombre_tipo_inventario: str) -> List[List[Dict[s
             for lote in lotes:
                 
                 sub_lista.append({
-                    #'id': lote.id,
+                    'id': lote.id,
                     'numero lote':lote.numerolote,
                     'cantidad total':lote.cantidadtotal,
                     'fecha vencimiento':lote.fechavencimiento,
@@ -94,7 +94,7 @@ def get_list_inventory_lot_rows(nombre_tipo_inventario: str) -> List[List[Dict[s
             lotes = selectors.lotes_por_insumo(row.dm)
             for lote in lotes:
                 sub_lista.append({
-                    #'id': lote.id,
+                    'id': lote.id,
                     'numero lote':lote.numerolote,
                     'cantidad total':lote.cantidadtotal,
                     'fecha vencimiento':lote.fechavencimiento,

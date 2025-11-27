@@ -21,6 +21,9 @@ class RequestDomain:
     adminresponse: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
+    username: str = None
+    rol: str = None
+    module: str = None
 
 
     def create_new_request(self):
@@ -36,7 +39,10 @@ class RequestDomain:
             reviewedby = self.reviewedby,
             adminresponse = self.adminresponse,
             created_at = self.created_at,
-            updated_at = self.updated_at
+            updated_at = self.updated_at,
+            username = self.username,
+            rol = self.rol,
+            module = self.module,
         )
 
     # Reglas de negocio

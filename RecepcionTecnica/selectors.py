@@ -2,6 +2,7 @@ from ast import List
 from typing import Iterable
 from typing import Type, Literal
 from django.db import models
+from django.apps import apps
 
 from django.db.models import QuerySet
 from django.db.models.sql import Query

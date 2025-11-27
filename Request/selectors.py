@@ -2,6 +2,11 @@ from .models import Request
 from .domain import RequestDomain
 from typing import Literal, Iterable
 
+from django.apps import apps
+
+#importamos funcionalidades de otros modulos
+from RecepcionTecnica.selectors import get_instance
+
 
 class RequestRepository:
 
@@ -18,7 +23,10 @@ class RequestRepository:
                 reviewedby = model.reviewedby,
                 adminresponse = model.adminresponse,
                 created_at = model.created_at,
-                updated_at = model.updated_at
+                updated_at = model.updated_at,
+                username = model.username,
+                rol = model.rol,
+                module = model.module
         )
         return request.create_new_request()
 
@@ -35,7 +43,10 @@ class RequestRepository:
             "reviewedby": domain.reviewedby,
             "adminresponse": domain.adminresponse,
             "created_at": domain.created_at,
-            "updated_at": domain.updated_at
+            "updated_at": domain.updated_at,
+            "username": domain.username,
+            "rol": domain.rol,
+            "module": domain.module
         }
     
     def save(self, request: RequestDomain):
@@ -49,9 +60,21 @@ class RequestRepository:
             requestpayload = request.requestpayload,
             status = request.status,
             reviewedby = request.reviewedby,
-            adminresponse = request.adminresponse
+            adminresponse = request.adminresponse,
+            username = request.username,
+            rol = request.rol,
+            module = request.module
         )
         return self._to_dict(instancia)
+    
+    def get_model_by_name(self, model_name: str):
+        model_name = model_name.lower()
+
+        for model in apps.get_models():
+            if model.__name__.lower() == model_name:
+                return model
+        
+        raise LookupError(f"Modelo '{model_name}' no encontrado")
 
     
     def get_request_by_status(self, status: Literal["PENDIENTE", "VALIDADO", "NEGADO"])-> Iterable[RequestDomain]:
@@ -60,3 +83,15 @@ class RequestRepository:
         print(qs)
         request_list = [self._to_domain(request) for request in qs]
         return request_list
+
+    def delete_by_id(self, id: int):
+        peticion = Request.objects.get(pk = id)
+        print(f'id: {peticion.target_id}')
+        model_string = peticion.targettable
+        modelo = self.get_model_by_name(model_string)
+        print(f'modelo obtenido: {modelo}')
+        instancia = modelo.objects.get(pk = peticion.target_id)
+        print(f'instancia de modelo: {modelo} es = {instancia}')
+        instancia_modelo = get_instance(modelo, peticion.target_id)
+        print(f'instancia modelo por funcion: {instancia_modelo}')
+        print(f'modelo al cual acceder: {modelo}\n id de el modelo: {peticion.target_id}\n y la instancia completa:{instancia_modelo.preciototal}')
