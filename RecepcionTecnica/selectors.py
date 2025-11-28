@@ -137,16 +137,16 @@ def get_clasificacion(riesgo, vidaUtil, idDm) -> Clasificaciondm:
 
 
 def lote_exists(nombre):
-    exists = Lote.objects.filter(numerolote=nombre).exists()
+    exists = Lote.objects.filter(numerolote=nombre, activate = 1).exists()
     return exists
 
 def get_lote(number: str):
-    instancia_lote = Lote.objects.get(numerolote = number)
+    instancia_lote = Lote.objects.get(numerolote = number, activate = 1)
     return instancia_lote
 
 
 def assigned_lote_exists(id_composicion, id_lote):
-    return Loteinsumo.objects.filter(idlote = id_lote, id_presentacion = id_composicion).exists() | Loteinsumo.objects.filter(idlote = id_lote, id_clasificaciondm = id_composicion).exists()
+    return Loteinsumo.objects.filter(idlote = id_lote, id_presentacion = id_composicion, idlote__activate=1).exists() | Loteinsumo.objects.filter(idlote = id_lote, id_clasificaciondm = id_composicion, idlote__activate = 1).exists()
 
     
 
@@ -161,7 +161,7 @@ def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> Iterable[Lo
         return []
     if isinstance(composicion, Presentacion):
 
-        lotes_insumo = Loteinsumo.objects.filter(id_presentacion = composicion.id)
+        lotes_insumo = Loteinsumo.objects.select_related("idlote", "id_presentacion").filter(id_presentacion = composicion.id, idlote__activate = 1)
         lotes: Iterable = []
 
         for i in lotes_insumo:
@@ -172,7 +172,7 @@ def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> Iterable[Lo
 
     elif isinstance(composicion, Clasificaciondm):
 
-        lotes_insumo = Loteinsumo.objects.filter(id_clasificaciondm = composicion.id)
+        lotes_insumo = Loteinsumo.objects.filter(id_clasificaciondm = composicion.id, idlote__activate = 1)
         lotes = list()
 
         for i in lotes_insumo:

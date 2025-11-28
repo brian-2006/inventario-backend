@@ -15,7 +15,7 @@ class Request(models.Model):
     reviewedby = models.CharField(db_column='reviewedBy', max_length=50, blank=True, null=True)  # Field name made lowercase.
     adminresponse = models.TextField(db_column='adminResponse', blank=True, null=True)  # Field name made lowercase.
     created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(blank=True, null=True)
+    updated_at = models.DateTimeField(auto_now = True)
     username = models.CharField(db_column='userName', max_length=100, blank=True, null=True)  # Field name made lowercase.
     rol = models.CharField(max_length=100, blank=True, null=True)
     module = models.CharField(max_length=100, blank=True, null=True)

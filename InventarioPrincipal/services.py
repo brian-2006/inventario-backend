@@ -316,6 +316,7 @@ def get_semaforizacion(id_inventory: int):
             id_presentacion__id_medicamento__idinsumo=1,
             idlote__fechavencimiento__range=(default_date, un_anno),
             id_presentacion__inventarioprincipal__id_tipoinventario=inventario,
+            idlote__activate = 1
         ).select_related(
             'idlote',
             'id_presentacion__id_medicamento',
@@ -360,6 +361,7 @@ def get_semaforizacion(id_inventory: int):
             id_clasificaciondm__id_dm__idinsumo=2,
             idlote__fechavencimiento__range=(default_date, un_anno),
             id_clasificaciondm__inventarioprincipal__id_tipoinventario=inventario,
+            idlote__activate = 1
         ).select_related(
             'idlote',
             'id_clasificaciondm__id_dm',

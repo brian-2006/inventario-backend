@@ -35,7 +35,7 @@ class RequestDomain:
             target_id = self.target_id,
             actiontype = self.actiontype,
             requestpayload = self.requestpayload,
-            status = "PENDIENTE",
+            status = self.status,
             reviewedby = self.reviewedby,
             adminresponse = self.adminresponse,
             created_at = self.created_at,
@@ -56,6 +56,8 @@ class RequestDomain:
     def negar(self, admin_user: str, note: Optional[str] = None):
         if self.status != "PENDIENTE":
             raise ValueError("Solo solicitudes pendientes pueden ser negadas.")
+
         self.status = "NEGADO"
         self.reviewedby = admin_user
         self.adminresponse = note
+

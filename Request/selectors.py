@@ -22,8 +22,8 @@ class RequestRepository:
                 status = model.status,
                 reviewedby = model.reviewedby,
                 adminresponse = model.adminresponse,
-                created_at = model.created_at,
-                updated_at = model.updated_at,
+                created_at = model.created_at.strftime('%Y-%m-%d %H:%M:%S') if model.created_at else None,
+                updated_at = model.updated_at.strftime('%Y-%m-%d %H:%M:%S') if model.updated_at else None,
                 username = model.username,
                 rol = model.rol,
                 module = model.module
@@ -75,6 +75,17 @@ class RequestRepository:
                 return model
         
         raise LookupError(f"Modelo '{model_name}' no encontrado")
+    
+    def get_by_id(self, id: int) -> Request:
+        request = Request.objects.get(pk = id)
+        return request
+
+    def get_requests_by_user_and_status(self, user_id: int, status: str):
+        qs = Request.objects.filter(requesteruser = user_id, status = status)
+        
+        domain_list = [self._to_domain(model) for model in qs]
+        return domain_list
+
 
     
     def get_request_by_status(self, status: Literal["PENDIENTE", "VALIDADO", "NEGADO"])-> Iterable[RequestDomain]:
@@ -84,7 +95,7 @@ class RequestRepository:
         request_list = [self._to_domain(request) for request in qs]
         return request_list
 
-    def delete_by_id(self, id: int):
+    def logical_delete_by_id(self, id: int, reviewedBy: str, adminResponse: str = ""):
         peticion = Request.objects.get(pk = id)
         print(f'id: {peticion.target_id}')
         model_string = peticion.targettable
@@ -92,6 +103,11 @@ class RequestRepository:
         print(f'modelo obtenido: {modelo}')
         instancia = modelo.objects.get(pk = peticion.target_id)
         print(f'instancia de modelo: {modelo} es = {instancia}')
-        instancia_modelo = get_instance(modelo, peticion.target_id)
-        print(f'instancia modelo por funcion: {instancia_modelo}')
-        print(f'modelo al cual acceder: {modelo}\n id de el modelo: {peticion.target_id}\n y la instancia completa:{instancia_modelo.preciototal}')
+        instancia.activate = 0
+        instancia.save()
+        peticion.status = "VALIDADO"
+        peticion.reviewedby = reviewedBy
+        peticion.adminresponse = adminResponse
+        peticion.save()
+        print(f'peticion actualizada: {peticion.status}')
+        return peticion

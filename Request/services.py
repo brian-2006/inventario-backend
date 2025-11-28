@@ -1,6 +1,7 @@
 from Request.domain import RequestDomain
 from Request.selectors import RequestRepository
 from typing import Literal, Iterable
+from .models import Request
 
 class RequestService:
     def __init__(self, repository: RequestRepository):
@@ -24,3 +25,31 @@ class RequestService:
 
         request_list = repository.get_request_by_status(status)
         return request_list
+    
+    def logical_delete(self, id_request: int, reviewed_by: str, admin_response: str = "") -> dict:
+        # Usa el repo ya inyectado
+        peticion_model = self.repository.logical_delete_by_id(id_request, reviewed_by, admin_response)
+        
+        # Cnvierte modelo Django a domain y luego a dict usando métodos del repo
+        peticoion_domain = self.repository._to_domain(peticion_model)
+        return self.repository._to_dict(peticion_domain)
+
+    def deny_request(self, id_request: int, admin_user: str, note: str = ""):
+        peticion = self.repository.get_by_id(id_request)
+        domain = self.repository._to_domain(peticion)
+
+        domain.negar(admin_user, note)
+
+        peticion.status = domain.status
+        peticion.reviewedby = domain.reviewedby
+        peticion.adminresponse = domain.adminresponse
+        peticion.save()
+
+        return self.repository._to_dict(domain)
+
+    def requests_by_user_and_status(self, user_id: str, status: str):
+        domain_list = self.repository.get_requests_by_user_and_status(user_id, status)
+
+        return [self.repository._to_dict(domain) for domain in domain_list]
+
+

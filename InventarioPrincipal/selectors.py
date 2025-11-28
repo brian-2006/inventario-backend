@@ -11,7 +11,7 @@ def list_type_inventory_options():
     return Tipoinventario.objects.all()
 
 def get_inventory_list(tipo_inventario: Tipoinventario) -> Iterable[Inventarioprincipal]:
-    registros = Inventarioprincipal.objects.filter(id_tipoinventario = tipo_inventario)
+    registros = Inventarioprincipal.objects.select_related("id_tipoinventario").filter(id_tipoinventario = tipo_inventario)
     return registros
 
 def get_inventory_reposicion(id_inventory: int) -> List[dict]:
