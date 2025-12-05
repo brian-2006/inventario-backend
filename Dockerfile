@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copiar el resto del código (incluyendo manage.py, main_app, etc.)
 COPY . /app/
 
-EXPOSE 8000
+EXPOSE 8100
 
 # El comando de inicio apunta a la configuración WSGI de tu proyecto.
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "main_app.wsgi"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8100", "main_app.wsgi"]
