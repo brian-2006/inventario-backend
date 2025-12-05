@@ -97,15 +97,21 @@ class DenyRequestView(APIView):
 
 
 class GetRequestListByUserAndStatusView(APIView):
-    def get(self, request):
+    def get(self, request, status_param, id_user):
         try:
-            user_id = request.GET.get("user_id")
-            status_param = request.GET.get("status")
+            # print('entrando')
+            # print(f'los metodos para la entrada del servidor es: {dir(request.data.get)}')
+            # user_id = request.GET.get("id_user")
+            # status_param = request.GET.get("status")
+            # print(f'el id del usuario es {user_id}')
+            # print(f'\nel status es {status_param}')
+            print(f'estado: {status_param}, usuario:{id_user}')
+
 
             repository = RequestRepository()
             service = RequestService(repository)
 
-            request_list = service.requests_by_user_and_status(user_id, status_param)
+            request_list = service.requests_by_user_and_status(id_user, status_param)
 
             serializer = RequestSerializer(request_list, many=True)
             return Response(serializer.data, status=status.HTTP_200_OK)

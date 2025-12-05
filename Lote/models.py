@@ -16,7 +16,7 @@ class Lote(models.Model):
     fabricante = models.ForeignKey('Laboratorio', models.DO_NOTHING, db_column='fabricante', blank=True, null=True)
     registroinvima = models.CharField(db_column='registroInvima', max_length=50, blank=True, null=True)  # Field name made lowercase.
     fechavencimietnoinvima = models.DateField(db_column='fechaVencimietnoInvima', blank=True, null=True)  # Field name made lowercase.
-    activate = models.IntegerField()
+    activate = models.BooleanField(default=True)
 
     class Meta:
         managed = False
