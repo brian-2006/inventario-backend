@@ -158,6 +158,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "https://127.0.0.1:8000",
     "https://127.0.0.1:8100",
+    'https://api-inventario.angelesalllamado.com.co',
 ]
 
 CORS_ALLOW_METHODS = (
@@ -168,5 +169,9 @@ CORS_ALLOW_METHODS = (
     "POST",
     "PUT",
 )
+
+ALLOWED_HOSTS = [
+    'api-inventario.angelesalllamado.com.co',
+]
 
 CSRF_TRUSTED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://farmacia.angelesalllamado.com.co']

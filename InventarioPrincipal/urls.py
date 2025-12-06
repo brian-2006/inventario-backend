@@ -26,4 +26,4 @@ urlpatterns = [
     path('reporteSemaforizacionDM/', views.generar_reporte_semaforizacion_dm, name = "reporte semaforizacion dm"),
     path('reposicion/<int:id_inventory>/', views.reposicion, name='reposicion'),
     path('reporteReposicion/', views.reporte_reposicion, name='reporte_reposicion'),
-]
+] 
