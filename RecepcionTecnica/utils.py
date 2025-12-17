@@ -128,23 +128,64 @@ def get_full_name(composicion: Presentacion | Clasificaciondm) -> str:
 
 
 
-#funcion para convertir string a fecha
-def parse_to_date(fecha: str) -> date:
+#########################################
+# Función para convertir diferentes tipos a date
+#########################################
+
+def parse_to_date(fecha) -> date:
+    """Convierte distintos tipos de entrada a date.
+
+    Acepta:
+    - date -> se devuelve tal cual
+    - datetime -> se toma solo la parte de fecha
+    - str en formato 'YYYY-MM-DD' (y variantes ISO) -> se parsea
     """
-    Convierte un string en formato 'YYYY-MM-DD' a un objeto date para MySQL.
-    """
-    formato = '%Y-%m-%d'
-    try:
-        fecha_dt = datetime.strptime(fecha, formato).date()
-        return fecha_dt
-    except ValueError as e:
-        raise ValueError(f"Fecha inválida. El formato esperado es {formato}.") from e
+    if fecha is None:
+        raise ValueError("Fecha inválida. No puede ser None.")
+
+    # Si ya es date
+    if isinstance(fecha, date) and not isinstance(fecha, datetime):
+        return fecha
+
+    # Si es datetime, tomar solo la fecha
+    if isinstance(fecha, datetime):
+        return fecha.date()
+
+    # Si es string, intentar varios formatos razonables
+    if isinstance(fecha, str):
+        fecha = fecha.strip()
+        if not fecha:
+            raise ValueError("Fecha inválida. Cadena vacía.")
+
+        formatos = [
+            "%Y-%m-%d",          # 2027-05-30
+            "%Y-%m-%d %H:%M:%S", # 2027-05-30 12:34:56
+        ]
+
+        for fmt in formatos:
+            try:
+                return datetime.strptime(fecha, fmt).date()
+            except ValueError:
+                continue
+
+        # Intento final: fromisoformat (maneja 'YYYY-MM-DD' y variantes ISO)
+        try:
+            return date.fromisoformat(fecha)
+        except Exception as e:
+            raise ValueError("Fecha inválida. El formato esperado base es 'YYYY-MM-DD'.") from e
+
+    # Tipo no soportado
+    raise ValueError(f"Tipo de fecha no soportado: {type(fecha)}")
 
 # funcion para crear lote
 
-def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento: str, precio_unitario: float, fabricante: str, invima: str, vencimiento_invima: str) -> Lote:
-    vencimiento = parse_to_date(str(fecha_vencimiento))
-    vencimiento_invima = parse_to_date(str(vencimiento_invima))
+def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento, precio_unitario: float, fabricante: str, invima: str, vencimiento_invima=None) -> Lote:
+    # fecha_vencimiento es obligatoria
+    vencimiento = parse_to_date(fecha_vencimiento)
+
+    # vencimiento_invima puede ser opcional/None
+    if vencimiento_invima is not None:
+        vencimiento_invima = parse_to_date(vencimiento_invima)
     try:
         fecha_vencimiento =  vencimiento
         vencimiento_invima = vencimiento_invima

@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.db import transaction
 from django.utils.dateparse import parse_date
 from django.http import HttpResponse
+from django.core.exceptions import ValidationError
 
 
 #se importan los modelos que usaran los metodos de la clase
@@ -66,7 +67,7 @@ class RecepcionTecnicaService:
             insumo = selectors.get_instance(Medicamento, self.id_insumo)
 
             if selectors.exists_presentation(self.id_insumo, presentacionComercial,concentracion, formulaFarmaceutica) == True:
-                print('presentacion exisge')
+                print('presentacion existe')
 
                 #se tiene que buscar presentacion y agregar al lote 
                 try:
@@ -79,6 +80,12 @@ class RecepcionTecnicaService:
                 if selectors.lote_exists(self.lote): #se valida si el lote de entrada existe
                     #se busca el lote
                     lote = selectors.get_lote(self.lote) #si ya existia el lote, solo se actualizan cantidades y totales
+                    if not selectors.assined_lote_to_differnt_comopsicion(lote.id, presentacion):
+                        # El lote NO tiene esta misma presentación asignada
+                        # Interpretamos que ya tiene otra composición diferente
+                        raise ValidationError(
+                            f"El lote {lote.numerolote} ya tiene asignada una presentación/composición diferente."
+                        )
 
                     lote.cantidadtotal += self.cantidad
                     lote.preciototal += (self.cantidad * self.precioUnitario)
@@ -108,6 +115,13 @@ class RecepcionTecnicaService:
                 
                 if selectors.lote_exists(self.lote):
                     lote = selectors.get_lote(self.lote)
+                    if not selectors.assined_lote_to_differnt_comopsicion(lote.id, presentacion):
+                        # El lote NO tiene esta misma presentación asignada
+                        # Interpretamos que ya tiene otra composición diferente
+                        raise ValidationError(
+                            f"El lote {lote.numerolote} ya tiene asignada una presentación/composición diferente."
+                        )
+
                     lote.cantidadtotal += self.cantidad
                     lote.preciototal += (self.cantidad * self.precioUnitario)
                     lote.save()
@@ -139,6 +153,11 @@ class RecepcionTecnicaService:
                     if selectors.lote_exists(self.lote): #se valida si el lote de entrada existe 
                         #se busca el lote
                         lote = selectors.get_lote(self.lote) #si ya existia el lote, solo se actualizan cantidades y totales
+                        
+                        if not selectors.assined_lote_to_differnt_comopsicion(lote.id, clasificacion):
+                            raise ValidationError(
+                                f"El lote {lote.numerolote} ya tiene asignada una clasificación/composición diferente."
+                            )
 
                         lote.cantidadtotal += self.cantidad
                         lote.preciototal += (self.cantidad * self.precioUnitario)
@@ -168,6 +187,11 @@ class RecepcionTecnicaService:
                     
                     if selectors.lote_exists(self.lote):
                         lote = selectors.get_lote(self.lote)
+                        if not selectors.assined_lote_to_differnt_comopsicion(lote.id, clasificacion):
+                            raise ValidationError(
+                                f"El lote {lote.numerolote} ya tiene asignada una clasificación/composición diferente."
+                            )
+
                         lote.cantidadtotal += self.cantidad
                         lote.preciototal += (self.cantidad * self.precioUnitario)
                         lote.save()
@@ -417,8 +441,8 @@ def get_recepcion_rows(recepciones: Iterable[Recepciontecnica], tipoInsumo: Lite
                 'tipoActa': i.tipoacta
 
             })
-            # cont += 1
-            # print(f'se agrega a json {json} por {cont} vez \n ')
+            cont += 1
+            print(f'se agrega a json {json} por {cont} vez \n ')
         return json
 
 

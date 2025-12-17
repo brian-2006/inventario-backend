@@ -163,7 +163,8 @@ CORS_ALLOWED_ORIGINS = [
     'https://api-inventario.angelesalllamado.com.co',
     'https://farmacia.angelesalllamado.com.co',
     'http://localhost:3000',
-    'http://192.168.1.57:3000'
+    'http://192.168.1.57:3000',
+    'https://192.168.0.232:3000'
 ]
 
 CORS_ALLOW_METHODS = [
@@ -190,9 +191,10 @@ CORS_ALLOW_HEADERS = [
 ALLOWED_HOSTS = [
     '127.0.0.1',
     '192.168.1.57',
+    '192.168.0.232',
     'api-inventario.angelesalllamado.com.co',
     'farmacia.angelesalllamado.com.co',
     'localhost',
 ]
 
-CSRF_TRUSTED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://farmacia.angelesalllamado.com.co', 'https://api-inventario.angelesalllamado.com.co', 'http://localhost:3000', 'http://192.168.1.57:3000']
+CSRF_TRUSTED_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://farmacia.angelesalllamado.com.co', 'https://api-inventario.angelesalllamado.com.co', 'http://localhost:3000', 'http://192.168.1.57:3000', 'https://192.168.0.232:3000']

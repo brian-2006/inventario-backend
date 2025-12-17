@@ -148,7 +148,22 @@ def get_lote(number: str):
 def assigned_lote_exists(id_composicion, id_lote):
     return Loteinsumo.objects.filter(idlote = id_lote, id_presentacion = id_composicion, idlote__activate=1).exists() | Loteinsumo.objects.filter(idlote = id_lote, id_clasificaciondm = id_composicion, idlote__activate = 1).exists()
 
-    
+def assined_lote_to_differnt_comopsicion(
+    id_lote: int, 
+    composicion: Presentacion | Clasificaciondm
+) -> bool:
+    qs = Loteinsumo.objects.filter(idlote=id_lote, idlote__activate=1)
+
+    # Si es una Presentacion, comparo solo contra id_presentacion
+    if isinstance(composicion, Presentacion):
+        return qs.filter(id_presentacion=composicion.id).exists()
+
+    # Si es una Clasificaciondm, comparo solo contra id_clasificaciondm
+    if isinstance(composicion, Clasificaciondm):
+        return qs.filter(id_clasificaciondm=composicion.id).exists()
+
+    # Si no es ninguno de los dos tipos esperados
+    return False   
 
 def presentaciones(id_medicine):
 
