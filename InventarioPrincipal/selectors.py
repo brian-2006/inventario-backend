@@ -29,7 +29,7 @@ def get_inventory_reposicion(id_inventory: int) -> List[dict]:
             "id_lote__fabricante",
             "id_inventarioprincipal",
         )
-        .filter(id_inventarioprincipal=id_inventory)
+        .filter(id_inventarioprincipal=id_inventory).order_by('-fecha')
     )
 
     # Mapeo para evitar duplicados exactos (opcional): clave por (lote_id, fecha)
