@@ -4,7 +4,7 @@ from typing import Optional, Literal, Dict, Any
 
 
 Status = Literal["PENDIENTE", "VALIDADO", "NEGADO"]
-Action = Literal["CREATE", "UPDATE", "DELETE"]
+Action = Literal["CREATE", "UPDATE", "DELETE", "DISCOUNT"]
 
 
 @dataclass

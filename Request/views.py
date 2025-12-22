@@ -104,7 +104,7 @@ class DiscountRequestView(APIView):
                 status=status.HTTP_200_OK,
             )
         except ValueError as e:
-            # Por ejemplo, error al convertir a int
+    
             return Response(
                 {
                     "success": False,
@@ -113,7 +113,7 @@ class DiscountRequestView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         except Exception as e:
-            # Cualquier otro error inesperado
+            
             return Response(
                 {
                     "success": False,
