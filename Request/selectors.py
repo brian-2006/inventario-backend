@@ -111,3 +111,43 @@ class RequestRepository:
         peticion.save()
         print(f'peticion actualizada: {peticion.status}')
         return peticion
+    
+    def discount_lote(self, idLote: int, cantidad: int, table: str = "Lote  "):
+        """Descuenta una cantidad específica de un lote.
+
+        Se busca la última Request asociada a ese lote/tabla y se toma
+        la cantidad a descontar desde el requestpayload (clave "cantidad").
+        """
+        try:
+            cantidad_descontar = int(cantidad)
+        except (TypeError, ValueError):
+            raise ValueError("El valor de 'cantidad' no es un entero válido.")
+
+        if cantidad_descontar <= 0:
+            raise ValueError("La cantidad a descontar debe ser mayor que cero.")
+
+        # Obtener el modelo de destino (por ejemplo, Lote) y la instancia
+        modelo_destino = self.get_model_by_name(table)
+        instancia = modelo_destino.objects.get(pk=idLote)
+
+        # Validar que la instancia tenga el atributo cantidadtotal
+        if not hasattr(instancia, "cantidadtotal"):
+            raise ValueError(f"El modelo {modelo_destino.__name__} no tiene el campo 'cantidadtotal'.")
+
+        cantidad_actual = instancia.cantidadtotal or 0
+
+        if cantidad_descontar > cantidad_actual:
+            raise ValueError(
+                f"No se puede descontar {cantidad_descontar} unidades del lote {idLote}: "
+                f"solo hay {cantidad_actual} disponibles."
+            )
+
+        # Aplicar el descuento
+        instancia.cantidadtotal = cantidad_actual - cantidad_descontar
+        #se guarda nuevas cantidades antes de calcular nuevo precio total
+        instancia.save()
+        # Recalcular precio total si el modelo lo soporta
+        instancia.preciototal = instancia.precio_total_calculado
+        instancia.save()
+
+        return instancia

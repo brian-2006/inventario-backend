@@ -31,7 +31,7 @@ class RequestService:
         peticion_model = self.repository.logical_delete_by_id(id_request, reviewed_by, admin_response)
         
         # Cnvierte modelo Django a domain y luego a dict usando métodos del repo
-        peticoion_domain = self.repository._to_domain(peticion_model)
+        peticion_domain = self.repository._to_domain(peticion_model)
         return self.repository._to_dict(peticion_domain)
 
     def deny_request(self, id_request: int, admin_user: str, note: str = ""):
@@ -46,6 +46,28 @@ class RequestService:
         peticion.save()
 
         return self.repository._to_dict(domain)
+
+    def discount_request(self, id_request: int, admin_user: str, note: str = "", cantidad_descontar: int = 0):
+        request = self.repository.get_by_id(id_request)
+        domain = self.repository._to_domain(request)
+
+        
+        lote = request.target_id
+        tabla = request.targettable
+
+        guardado = self.repository.discount_lote(lote,cantidad_descontar,tabla)
+        print(f'se ha descontado existosamente: {guardado}')
+        
+
+        domain.validar(admin_user, note)
+
+        request.status = domain.status
+        request.reviewedby = domain.reviewedby
+        request.adminresponse = domain.adminresponse
+        request.save()
+
+        return self.repository._to_dict(domain)
+        
 
     def requests_by_user_and_status(self, user_id: str, status: str):
         domain_list = self.repository.get_requests_by_user_and_status(user_id, status)

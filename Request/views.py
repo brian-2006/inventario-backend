@@ -25,7 +25,7 @@ class CreateRequestView(APIView):
             return Response(respuesta, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class ListRequestView(APIView):
+class ListRequestView(APIView): 
     def get(self, request, status):
         try:
             print(f"entrando con estado {status}")
@@ -73,6 +73,54 @@ class DeleteRequestView(APIView):
             return Response({"error": "Datos inválidos: " + str(e)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception as e:
             return Response({"error": "Error al eliminar: " + str(e)}, status=status.HTTP_404_NOT_FOUND)
+    
+class DiscountRequestView(APIView):
+    def post(self, request):
+        try:
+            data = request.data
+            id_request = int(data.get("id_request"))
+            reviewed_by = data.get("reviewed_by")
+            admin_response = data.get("admin_response", "")
+            cantidad = int(data.get("cantidad"))
+            service = RequestService(RequestRepository())
+            result = service.discount_request(
+                id_request=id_request,
+                reviewed_by=reviewed_by,
+                admin_response=admin_response,
+                cantidad=cantidad,
+            )
+            return Response(
+                {
+                    "success": True,
+                    "message": "Descuento aplicado correctamente",
+                    "data": {
+                        "id_request": id_request,
+                        "reviewed_by": reviewed_by,
+                        "admin_response": admin_response,
+                        "cantidad": cantidad,
+                        "result": result,
+                    },
+                },
+                status=status.HTTP_200_OK,
+            )
+        except ValueError as e:
+            # Por ejemplo, error al convertir a int
+            return Response(
+                {
+                    "success": False,
+                    "error": f"Datos inválidos: {str(e)}",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        except Exception as e:
+            # Cualquier otro error inesperado
+            return Response(
+                {
+                    "success": False,
+                    "error": f"Error al procesar la solicitud de descuento: {str(e)}",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 class DenyRequestView(APIView):
