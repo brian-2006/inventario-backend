@@ -47,19 +47,18 @@ class RequestService:
 
         return self.repository._to_dict(domain)
 
-    def discount_request(self, id_request: int, admin_user: str, note: str = "", cantidad_descontar: int = 0):
+    def discount_request(self, id_request: int, reviewed_by: str, admin_response: str = "", cantidad: int = 0):
         request = self.repository.get_by_id(id_request)
         domain = self.repository._to_domain(request)
 
-        
         lote = request.target_id
         tabla = request.targettable
 
-        guardado = self.repository.discount_lote(lote,cantidad_descontar,tabla)
+        guardado = self.repository.discount_lote(lote, cantidad, tabla)
         print(f'se ha descontado existosamente: {guardado}')
-        
 
-        domain.validar(admin_user, note)
+        # Validamos y actualizamos la petición como en una validación normal
+        domain.validar(reviewed_by, admin_response)
 
         request.status = domain.status
         request.reviewedby = domain.reviewedby

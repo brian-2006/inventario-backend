@@ -59,6 +59,106 @@ def reporte_reposicion(data):
     df.to_excel(response, index=False)
     return response
     
+def reporte_reposicion_dm_copy(id_inventory):
+    """Genera un archivo Excel a partir de la lista de objetos enviada por el front."""
+
+    reposicon = Recepciontecnica.objects.filter(id_inventarioprincipal = id_inventory)
+
+    qs = reposicon.values(
+        'id_lote__loteinsumo__id_clasificaciondm__id_dm__nombredm',
+        'id_lote__numerolote',
+        'fecha',
+        'id_lote__fechavencimiento',
+        'id_lote__preciounitario',
+        'id_lote__cantidadtotal',
+        'id_lote__preciototal',
+        'id_lote__registroinvima',
+        'id_lote__fabricante',
+        'id_lote__loteinsumo__id_clasificaciondm__vidautil',
+        'id_lote__loteinsumo__id_clasificaciondm__clasificacionriesgo',
+    )
+
+
+    columns_map = {
+        'id_lote__loteinsumo__id_clasificaciondm__id_dm__nombredm': 'NOMBRE DM',
+        'id_lote__numerolote': 'LOTE',
+        'fecha': 'FECHA',
+        'id_lote__fechavencimiento': 'FECHA VENCIMIENTO',
+        'id_lote__preciounitario': 'PRECIO UNITARIO',
+        'id_lote__cantidadtotal': 'CANTIDAD TOTAL',
+        'id_lote__preciototal': 'PRECIO TOTAL',
+        'id_lote__registroinvima': 'REGISTRO INVIMA',
+        'id_lote__fabricante': 'FABRICANTE',
+        'id_lote__loteinsumo__id_clasificaciondm__vidautil': 'VIDA UTIL',
+        'id_lote__loteinsumo__id_clasificaciondm__clasificacionriesgo': 'CLASIFICACION DE RIESGO',
+    }
+
+    df = pd.DataFrame(list(qs))
+    df = df.rename(columns=columns_map)
+
+    print(df)
+
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="reporte_reposicion.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
+
+def reporte_reposicion_medicamento_copy(id_inventory):
+    """Genera un archivo Excel a partir de la lista de objetos enviada por el front."""
+
+    reposicon = Recepciontecnica.objects.filter(id_inventarioprincipal = id_inventory)
+
+    qs = reposicon.values(
+        'id_lote__loteinsumo__id_presentacion__id_medicamento__nombregenerico',
+        'id_lote__loteinsumo__id_presentacion__concentracion',
+        'id_lote__loteinsumo__id_presentacion__formulafarmaceutica',
+        'id_lote__loteinsumo__id_presentacion__presentacioncomercial',
+        'id_lote__numerolote',
+        'fecha',
+        'id_lote__fechavencimiento',
+        'id_lote__preciounitario',
+        'id_lote__cantidadtotal',
+        'id_lote__preciototal',
+        'id_lote__registroinvima',
+        'id_lote__fabricante',
+    )
+
+
+    columns_map = {
+        'id_lote__loteinsumo__id_presentacion__id_medicamento__nombregenerico': 'NOMBRE MEDICAMENTO',
+        'id_lote__loteinsumo__id_presentacion__concentracion': 'CONCENTRACION',
+        'id_lote__loteinsumo__id_presentacion__formulafarmaceutica': 'FORMA FARMACEUTICA',
+        'id_lote__loteinsumo__id_presentacion__presentacioncomercial': 'PRESENTACION COMERCIAL',
+        'id_lote__numerolote': 'LOTE',
+        'fecha': 'FECHA',
+        'id_lote__fechavencimiento': 'FECHA VENCIMIENTO',
+        'id_lote__preciounitario': 'PRECIO UNITARIO',
+        'id_lote__cantidadtotal': 'CANTIDAD TOTAL',
+        'id_lote__preciototal': 'PRECIO TOTAL',
+        'id_lote__registroinvima': 'REGISTRO INVIMA',
+        'id_lote__fabricante': 'FABRICANTE',
+
+    }
+
+    df = pd.DataFrame(list(qs))
+    df = df.rename(columns=columns_map)
+
+    print(df)
+
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        'attachment; filename="reporte_reposicion.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
    
 
 # Reporte desde lista de números de lote proporcionados por el front
@@ -663,6 +763,184 @@ def GenerarReporteSemaforizacion(data):
     )
     response['Content-Disposition'] = (
         f'attachment; filename="reporte_semaforizacion_medicamentos.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
+
+def GenerarReporteSemaforizacionCopy(inventory):
+    default_date = date(1980, 1, 1)  
+    current_date = date.today()
+    #print(f'fecha actual: {current_date}')
+    tres_meses = current_date + relativedelta(months=3)
+    #print(f'tres meses: {tres_meses}')
+    un_anno = current_date + relativedelta(years=1)
+    #print(f'un año: {un_anno}')
+    quince_dias = current_date + relativedelta(days=15)
+    #print(f'quince dias: {quince_dias}')
+
+    vencidos = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__lte=current_date, 
+        id_presentacion__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    menos_15_dias = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__range=(current_date, quince_dias),
+        id_presentacion__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    menos_3_meses = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__range=(quince_dias, tres_meses),
+        id_presentacion__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    tres_meses_un_año  = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__range=(tres_meses, un_anno), 
+        id_presentacion__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    marged_qs = (vencidos | menos_15_dias | menos_3_meses | tres_meses_un_año).distinct()
+
+    qs_values = marged_qs.values(
+        "idlote__numerolote",
+        "idlote__fechavencimiento",
+        "id_presentacion__id_medicamento__nombregenerico",
+        "id_presentacion__presentacioncomercial",
+        "id_presentacion__concentracion",
+        "id_presentacion__formulafarmaceutica",
+        "idlote__fabricante__nombrelaboratorio",
+        "idlote__cantidadtotal",
+        "idlote__preciounitario",
+        "idlote__preciototal",
+        "idlote__registroinvima",
+        "idlote__fechavencimietnoinvima",
+    )
+    
+
+
+    df = pd.DataFrame(list(qs_values))
+
+    column_map = {
+            "idlote__numerolote": "Lote",
+            "idlote__fechavencimiento": "Fecha vencimiento",
+            "id_presentacion__id_medicamento__nombregenerico": "Nombre",
+            "id_presentacion__presentacioncomercial": "Presentacion",
+            "id_presentacion__concentracion": "Concentracion",
+            "id_presentacion__formulafarmaceutica": "Forma Farmaceutica",
+            "idlote__fabricante__nombrelaboratorio": "Laboratorio",
+            "idlote__cantidadtotal": "Cantidad total",
+            "idlote__preciounitario": "Precio unitario",
+            "idlote__preciototal": "Precio total",
+            "idlote__registroinvima": "Invima",
+            "idlote__fechavencimietnoinvima": "Vencimiento invima",
+    }
+
+    df = df.rename(columns=column_map)
+
+    ordered_columns = [
+        "Lote", "Fecha vencimiento", "Nombre", "Presentacion", "Concentracion",
+        "Forma Farmaceutica", "Laboratorio", "Cantidad total",
+        "Precio unitario", "Precio total", "Invima", "Vencimiento invima"
+    ]
+    df = df[ordered_columns]
+
+    print(df)
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        f'attachment; filename="reporte_semaforizacion_medicamentos.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
+
+
+def GenerarReporteSemaforizacionDmCopy(inventory):
+    
+    current_date = date.today()
+    #print(f'fecha actual: {current_date}')
+    tres_meses = current_date + relativedelta(months=3)
+    #print(f'tres meses: {tres_meses}')
+    un_anno = current_date + relativedelta(years=1)
+    #print(f'un año: {un_anno}')
+    quince_dias = current_date + relativedelta(days=15)
+    #print(f'quince dias: {quince_dias}')
+
+    vencidos = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__lte=current_date, 
+        id_clasificaciondm__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    menos_15_dias = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__range=(current_date, quince_dias),
+        id_clasificaciondm__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    menos_3_meses = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__range=(quince_dias, tres_meses),
+        id_clasificaciondm__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    tres_meses_un_año  = Loteinsumo.objects.filter(
+        idlote__fechavencimiento__range=(tres_meses, un_anno), 
+        id_clasificaciondm__inventarioprincipal__id_tipoinventario__id=inventory,
+        idlote__activate=1,
+    )
+
+    marged_qs = (vencidos | menos_15_dias | menos_3_meses | tres_meses_un_año).distinct()
+
+    qs_values = marged_qs.values(
+        "idlote__numerolote",
+            "idlote__fechavencimiento",
+            "id_clasificaciondm__id_dm__nombredm",
+            "idlote__fabricante__nombrelaboratorio",
+            "idlote__cantidadtotal",
+            "idlote__preciounitario",
+            "idlote__preciototal",
+            "idlote__registroinvima",
+            "idlote__fechavencimietnoinvima",
+            "id_clasificaciondm__clasificacionriesgo",
+            "id_clasificaciondm__vidautil"
+    )
+
+    df = pd.DataFrame(list(qs_values))
+
+    column_map = {
+            "idlote__numerolote": "Lote",
+            "idlote__fechavencimiento": "Fecha vencimiento",
+            "id_clasificaciondm__id_dm__nombredm": "Nombre",
+            "idlote__fabricante__nombrelaboratorio": "Laboratorio",
+            "idlote__cantidadtotal": "Cantidad total",
+            "idlote__preciounitario": "Precio unitario",
+            "idlote__preciototal": "Precio total",
+            "idlote__registroinvima": "Invima",
+            "idlote__fechavencimietnoinvima": "Vencimiento invima",
+            "id_clasificaciondm__clasificacionriesgo": "Clasificacion riesgo",
+            "id_clasificaciondm__vidautil": "Vida util"
+    }
+
+    df = df.rename(columns=column_map)
+
+    ordered_columns = [
+        "Lote", "Fecha vencimiento", "Nombre", "Laboratorio", "Cantidad total",
+        "Precio unitario", "Precio total", "Invima", "Vencimiento invima", "Clasificacion riesgo", "Vida util"
+    ]
+    df = df[ordered_columns]
+
+    print(df)
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        f'attachment; filename="reporte_semaforizacion_dispositivos_medicos.xlsx"'
     )
     df.to_excel(response, index=False)
     return response

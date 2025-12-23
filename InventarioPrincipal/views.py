@@ -10,7 +10,11 @@ from .services import (
     exportar_excel_dm_correction,
     get_semaforizacion,
     GenerarReporteSemaforizacion,
+    GenerarReporteSemaforizacionCopy,
     GenerarReporteSemaforizacionDm,
+    GenerarReporteSemaforizacionDmCopy,
+    reporte_reposicion_dm_copy,
+    reporte_reposicion_medicamento_copy,
     get_reposicion_data,
     reporte_reposicion as servicio_reporte_reposicion,
 )
@@ -68,6 +72,26 @@ def reporte_reposicion(request):
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
 
+def reporte_reposicion_dm(request, id_inventory):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'detail': 'Method not allowed'}, status=405)
+
+        # Retornar directamente el HttpResponse con el Excel
+        return reporte_reposicion_dm_copy(id_inventory)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
+def reporte_reposicion_medicamento(request, id_inventory):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'detail': 'Method not allowed'}, status=405)
+
+        # Retornar directamente el HttpResponse con el Excel
+        return reporte_reposicion_medicamento_copy(id_inventory)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
+
 def generar_reporte_inventario_medicamentos(request):
     start_date = request.GET.get('start')
     end_date = request.GET.get('end')
@@ -108,15 +132,8 @@ def generar_reporte_inventario_dispositivos_medicos(request):
     return response
 
 def generar_reporte_inventario_dispositivos_medicos_copy(request):
-    """Versión corregida para DM: filtra por tipo de inventario, término de búsqueda y fechas.
 
-    Espera parámetros GET:
-      - start: fecha inicio (opcional)
-      - end: fecha fin (opcional)
-      - inventory: nombre del tipo de inventario (ej: 'dispositivos medicos')
-      - searchTerm: texto de búsqueda (opcional)
-    """
-    print('peticion entrando a reporte DM correction')
+
     try:
         start_date = request.GET.get('start')
         end_date = request.GET.get('end')
@@ -152,6 +169,7 @@ def generar_reporte_semaforizacion(request):
         if request.method != 'GET':
             return JsonResponse({'detail': 'Method not allowed'}, status=405)
 
+
         data_str = request.GET.get('data', '{}')
         data = json.loads(data_str)
         # Retornar directamente el HttpResponse con el Excel
@@ -159,7 +177,17 @@ def generar_reporte_semaforizacion(request):
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
 
+def generar_reporte_semaforizacion_copy(request, id_inventory):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'detail': 'Method not allowed'}, status=405)
+        # Retornar directamente el HttpResponse con el Excel
+        return GenerarReporteSemaforizacionCopy(int(id_inventory))
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
+
 def generar_reporte_semaforizacion_dm(request):
+
     try:
         if request.method != 'GET':
             return JsonResponse({'detail': 'Method not allowed'}, status=405)
@@ -168,5 +196,14 @@ def generar_reporte_semaforizacion_dm(request):
         data = json.loads(data_str)
         # Retornar directamente el HttpResponse con el Excel
         return GenerarReporteSemaforizacionDm(data)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
+
+def generar_reporte_semaforizacion_dm_copy(request, id_inventory):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'detail': 'Method not allowed'}, status=405)
+        # Retornar directamente el HttpResponse con el Excel
+        return GenerarReporteSemaforizacionDmCopy(int(id_inventory))
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=400)
