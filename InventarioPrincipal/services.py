@@ -8,6 +8,9 @@ from typing import List, Iterable, Literal
 from datetime import date, timedelta
 from dateutil.relativedelta import relativedelta 
 from django.core.exceptions import ObjectDoesNotExist
+#cmapos para concatenacion
+from django.db.models import Value, CharField
+from django.db.models.functions import Concat, Coalesce
 
 import pandas as pd
 from django.http import HttpResponse
@@ -67,7 +70,7 @@ def exportar_excel(startDate: str | None, endDate: str | None, lotNumbers):
     lotNumbers: {lotNumbers}
     ''')
 
-    lot_numbers = []
+    lot_numbers = []    
 
     for loteArray in lotNumbers:
         for i in loteArray:
@@ -168,6 +171,227 @@ def exportar_excel(startDate: str | None, endDate: str | None, lotNumbers):
     )
     response['Content-Disposition'] = (
         f'attachment; filename="reporte_inventario_lotes_filtrados_{startDate}_{endDate}.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
+
+def exportar_excel_correction(startDate: str | None, endDate: str | None, q: str | None, inventory: str):
+    from Lote.models import Loteinsumo 
+
+    print(f'entrando en servicio\n')
+
+    queryset = Loteinsumo.objects.filter(
+        id_presentacion__inventarioprincipal__id_tipoinventario__nombre=inventory,
+        idlote__activate=1
+    )
+    query = Loteinsumo.objects.filter().first()
+
+    print(f'lotes asociados: {queryset}')
+    print(f'query: {query}')
+
+    # 🔹 Filtro opcional por búsqueda
+    if q:
+        queryset = queryset.annotate(
+            nombre_completo=Concat(
+                Coalesce('id_presentacion__id_medicamento__nombregenerico', Value('')),
+                Value(' '),
+                Coalesce('id_presentacion__concentracion', Value('')),
+                Value(' '),
+                Coalesce('id_presentacion__presentacioncomercial', Value('')),
+                Value(' '),
+                Coalesce('id_presentacion__formulafarmaceutica', Value('')),
+                output_field=CharField()
+            )
+        ).filter(nombre_completo__istartswith=q)
+
+
+    # 🔹 Fechas
+    start_date = pd.to_datetime(startDate) if startDate else None
+    end_date = pd.to_datetime(endDate) if endDate else None
+
+    if start_date and not end_date:
+        current_date = pd.Timestamp.today().normalize()
+        queryset = queryset.filter(idlote__fechavencimiento__range=(start_date, current_date))
+
+    if end_date and not start_date:
+        fecha_inicio_defecto = pd.to_datetime("1970-01-01")
+        queryset = queryset.filter(idlote__fechavencimiento__range=(fecha_inicio_defecto, end_date))
+
+    if start_date and end_date:
+        queryset = queryset.filter(idlote__fechavencimiento__range=(start_date, end_date))
+
+    # 🔹 Values al final
+    queryset = queryset.values(
+        'id_presentacion__id_medicamento__nombregenerico',
+        'id_presentacion__concentracion',
+        'id_presentacion__formulafarmaceutica',
+        'id_presentacion__presentacioncomercial',
+        'idlote__numerolote',
+        'idlote__fechavencimiento',
+        'idlote__registroinvima',
+        'idlote__fechavencimietnoinvima',
+        'idlote__cantidadtotal',
+        'idlote__preciounitario',
+        'idlote__preciototal',
+        'idlote__fabricante__nombrelaboratorio',
+    )
+    # 4️⃣ DataFrame y columnas
+    # Salida requerida: una sola columna 'NOMBRE' que concatena los atributos del medicamento/presentación
+    fields = [
+        'NOMBRE',
+        'LOTE',
+        'FECHA VENCIMIENTO LOTE',
+        'REGISTRO INVIMA',
+        'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'CANTIDAD',
+        'PRECIO UNITARIO',
+        'PRECIO TOTAL',
+        'LABORATORIO',
+    ]
+
+    columns_map = {
+        'id_presentacion__id_medicamento__nombregenerico': 'NOMBRE GENERICO',
+        'id_presentacion__concentracion': 'CONCENTRACION',
+        'id_presentacion__formulafarmaceutica': 'FORMA FARMACEUTICA',
+        'id_presentacion__presentacioncomercial': 'PRESENTACION COMERCIAL',
+        'idlote__numerolote': 'LOTE',
+        'idlote__fechavencimiento': 'FECHA VENCIMIENTO LOTE',
+        'idlote__registroinvima': 'REGISTRO INVIMA',
+        'idlote__fechavencimietnoinvima': 'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'idlote__cantidadtotal': 'CANTIDAD',
+        'idlote__preciounitario': 'PRECIO UNITARIO',
+        'idlote__preciototal': 'PRECIO TOTAL',
+        'idlote__fabricante__nombrelaboratorio': 'LABORATORIO',
+    }
+
+    rows = list(queryset)
+    df = pd.DataFrame(rows)
+    if not df.empty:
+        # Renombrar primero para trabajar con nombres finales
+        df = df.rename(columns=columns_map)
+        # Construir 'NOMBRE' a partir de columnas ya renombradas
+        def build_name(row):
+            parts = [
+                row.get('NOMBRE GENERICO'),
+                row.get('CONCENTRACION'),
+                row.get('PRESENTACION COMERCIAL'),
+                row.get('FORMA FARMACEUTICA'),
+            ]
+            parts = [str(p) for p in parts if p not in (None, '', 'None')]
+            return " ".join(parts)
+
+        df['NOMBRE'] = df.apply(build_name, axis=1)
+
+        # Asegurar columnas requeridas y orden
+        for col in fields:
+            if col not in df.columns:
+                df[col] = None
+        df = df[fields]
+
+    # 5️⃣ Excel response
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        f'attachment; filename="reporte_inventario_lotes_filtrados_{startDate}_{endDate}.xlsx"'
+    )
+    df.to_excel(response, index=False)
+    return response
+
+def exportar_excel_dm_correction(startDate: str | None, endDate: str | None, q: str | None, inventory: str):
+    from Lote.models import Loteinsumo
+
+    print('entrando en servicio DM correction')
+
+    queryset = Loteinsumo.objects.filter(
+        id_clasificaciondm__id_dm__idinsumo=2,
+        id_clasificaciondm__inventarioprincipal__id_tipoinventario__nombre=inventory,
+        idlote__activate=1,
+    )
+
+    print(f'queryset base DM: {queryset}')
+
+    # 🔹 Filtro opcional por búsqueda (nombre del dispositivo médico)
+    if q:
+        queryset = queryset.annotate(
+            nombre_completo=Coalesce('id_clasificaciondm__id_dm__nombredm', Value(''), output_field=CharField())
+        ).filter(nombre_completo__istartswith=q)
+
+    # 🔹 Fechas (rango sobre idlote__fechavencimiento)
+    start_date = pd.to_datetime(startDate) if startDate else None
+    end_date = pd.to_datetime(endDate) if endDate else None
+
+    if start_date and not end_date:
+        current_date = pd.Timestamp.today().normalize()
+        queryset = queryset.filter(idlote__fechavencimiento__range=(start_date, current_date))
+
+    if end_date and not start_date:
+        fecha_inicio_defecto = pd.to_datetime("1970-01-01")
+        queryset = queryset.filter(idlote__fechavencimiento__range=(fecha_inicio_defecto, end_date))
+
+    if start_date and end_date:
+        queryset = queryset.filter(idlote__fechavencimiento__range=(start_date, end_date))
+
+    # 🔹 Values al final
+    queryset = queryset.values(
+        'id_clasificaciondm__id_dm__nombredm',
+        'id_clasificaciondm__vidautil',
+        'id_clasificaciondm__clasificacionriesgo',
+        'idlote__numerolote',
+        'idlote__fechavencimiento',
+        'idlote__registroinvima',
+        'idlote__fechavencimietnoinvima',
+        'idlote__cantidadtotal',
+        'idlote__preciounitario',
+        'idlote__preciototal',
+        'idlote__fabricante__nombrelaboratorio',
+    )
+
+    fields = [
+        'NOMBRE DM',
+        'VIDA UTIL',
+        'CLASIFICACION DE RIESGO',
+        'LOTE',
+        'FECHA VENCIMIENTO LOTE',
+        'REGISTRO INVIMA',
+        'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'CANTIDAD',
+        'PRECIO UNITARIO',
+        'PRECIO TOTAL',
+        'LABORATORIO',
+    ]
+
+    columns_map = {
+        'id_clasificaciondm__id_dm__nombredm': 'NOMBRE DM',
+        'id_clasificaciondm__vidautil': 'VIDA UTIL',
+        'id_clasificaciondm__clasificacionriesgo': 'CLASIFICACION DE RIESGO',
+        'idlote__numerolote': 'LOTE',
+        'idlote__fechavencimiento': 'FECHA VENCIMIENTO LOTE',
+        'idlote__registroinvima': 'REGISTRO INVIMA',
+        'idlote__fechavencimietnoinvima': 'FECHA VENCIMIENTO REGISTRO INVIMA',
+        'idlote__cantidadtotal': 'CANTIDAD',
+        'idlote__preciounitario': 'PRECIO UNITARIO',
+        'idlote__preciototal': 'PRECIO TOTAL',
+        'idlote__fabricante__nombrelaboratorio': 'LABORATORIO',
+    }
+
+    rows = list(queryset)
+    df = pd.DataFrame(rows)
+
+    if not df.empty:
+        df = df.rename(columns=columns_map)
+
+        # Asegurar columnas requeridas y orden
+        for col in fields:
+            if col not in df.columns:
+                df[col] = None
+        df = df[fields]
+
+    response = HttpResponse(
+        content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+    response['Content-Disposition'] = (
+        f'attachment; filename="reporte_inventario_dm_filtrado_{startDate}_{endDate}.xlsx"'
     )
     df.to_excel(response, index=False)
     return response

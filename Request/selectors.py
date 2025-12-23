@@ -81,7 +81,7 @@ class RequestRepository:
         return request
 
     def get_requests_by_user_and_status(self, user_id: int, status: str):
-        qs = Request.objects.filter(requesteruser = user_id, status = status)
+        qs = Request.objects.filter(requesteruser = user_id, status = status).order_by('-created_at')
         
         domain_list = [self._to_domain(model) for model in qs]
         return domain_list

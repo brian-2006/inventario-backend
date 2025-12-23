@@ -5,7 +5,9 @@ from django.http import JsonResponse
 from .services import (
     InventarioPrincipalService,
     exportar_excel,
+    exportar_excel_correction,
     exportar_excel_dm,
+    exportar_excel_dm_correction,
     get_semaforizacion,
     GenerarReporteSemaforizacion,
     GenerarReporteSemaforizacionDm,
@@ -77,6 +79,22 @@ def generar_reporte_inventario_medicamentos(request):
     response = exportar_excel(startDate = start_date,  endDate =end_date, lotNumbers = lot_numbers)
     return response
     
+def generar_reporte_inventario_medicamentos_copy(request):
+    print('peticion entrando e intentara ejecutar la accion \n')
+    try:
+        start_date = request.GET.get('start')
+        print(f'valor de feca de inicio: {start_date, "nada"}\n')
+        end_date = request.GET.get('end')
+        print(f'valor de feca de final: {end_date, "nada"}\n')
+        inventory = request.GET.get('inventory')
+        print(f'valor de inventario: {inventory, "nada"}\n')
+        q = request.GET.get('searchTerm')
+        print(f'valor de busqueda: {q, "nada"}\n')
+        
+        response = exportar_excel_correction(startDate = start_date,  endDate =end_date, q = q, inventory = inventory)
+        return response
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
 
 def generar_reporte_inventario_dispositivos_medicos(request):
     start_date = request.GET.get('start')
@@ -88,6 +106,34 @@ def generar_reporte_inventario_dispositivos_medicos(request):
         lot_numbers = []
     response = exportar_excel_dm(startDate = start_date,  endDate =end_date, lotNumbers = lot_numbers)
     return response
+
+def generar_reporte_inventario_dispositivos_medicos_copy(request):
+    """Versión corregida para DM: filtra por tipo de inventario, término de búsqueda y fechas.
+
+    Espera parámetros GET:
+      - start: fecha inicio (opcional)
+      - end: fecha fin (opcional)
+      - inventory: nombre del tipo de inventario (ej: 'dispositivos medicos')
+      - searchTerm: texto de búsqueda (opcional)
+    """
+    print('peticion entrando a reporte DM correction')
+    try:
+        start_date = request.GET.get('start')
+        end_date = request.GET.get('end')
+        inventory = request.GET.get('inventory')
+        q = request.GET.get('searchTerm')
+
+        print(f'start={start_date}, end={end_date}, inventory={inventory}, q={q}')
+
+        response = exportar_excel_dm_correction(
+            startDate=start_date,
+            endDate=end_date,
+            q=q,
+            inventory=inventory,
+        )
+        return response
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
     
 def semaforizacion(request, id_inventory):
     try:
