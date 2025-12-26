@@ -23,12 +23,16 @@ class CrearInsumoRequestSerealizer(serializers.Serializer):
     tipo_insumo = serializers.ChoiceField(choices=['medicamento', 'dm'] )
     id_insumo = serializers.IntegerField(required=True)
     nombre_generico = serializers.CharField(required=True)
+    principio_activo = serializers.CharField(required=False, allow_blank=True)
     estado_registro_invima = serializers.CharField(required=False, allow_blank=True)
     concentracion = serializers.CharField(required=False, allow_blank=True)
     formula_farmaceutica = serializers.CharField(required=False, allow_blank=True)
     presentacion_comercial = serializers.CharField(required=False, allow_blank=True)
+    presentacion_comercial_dm = serializers.CharField(required=False, allow_blank=True)
+    unidad_medida = serializers.CharField(required=False, allow_blank=True )
     vida_util = serializers.CharField(required=False, allow_blank=True)
     clasificacion_riesgo = serializers.CharField(required=False, allow_blank=True)
+    serie = serializers.CharField(required=False, allow_blank=True)
 
     # Datos de lote
     numero_lote = serializers.CharField(required=True)

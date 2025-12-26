@@ -27,18 +27,18 @@ from . import utils as tools
 @transaction.atomic
 class RecepcionTecnicaService:
     
-    def __init__(self, lote, fechaVencimiento, registroInvima, fechaVencimietnoInvima, cantidad, precioUnitario, fabricante,
-                id_insumo, nombreInventario, tipoIsumo ):
+    def __init__(self, lote, fechaVencimiento,  cantidad, precioUnitario, fabricante,
+                id_insumo, nombreInventario, tipoIsumo, registroInvima = None, fechaVencimietnoInvima = None):
         self.lote = lote
         self.fechaVencimiento = fechaVencimiento
-        self.registroInvima = registroInvima
-        self.fechaVencimientoInvima = fechaVencimietnoInvima
         self.cantidad = cantidad
         self.precioUnitario = precioUnitario
         self.fabricante = fabricante
         self.id_insumo = id_insumo
         self.nombreInventario = nombreInventario
         self.tiopoIsumo = tipoIsumo
+        self.registroInvima = registroInvima
+        self.fechaVencimientoInvima = fechaVencimietnoInvima
 
     def registrar_insumo(self, nombreGenerico, estadoRegistroInvima, concentracion=None,
                             formulaFarmaceutica = None, presentacionComercial= None, vidaUtil=None, clasificacionRiesgo=None):

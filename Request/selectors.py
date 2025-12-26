@@ -6,6 +6,9 @@ from django.apps import apps
 
 #importamos funcionalidades de otros modulos
 from RecepcionTecnica.selectors import get_instance
+from Lote import utils as lotetool
+
+
 
 
 class RequestRepository:
@@ -104,6 +107,15 @@ class RequestRepository:
         instancia = modelo.objects.get(pk = peticion.target_id)
         print(f'instancia de modelo: {modelo} es = {instancia}')
         instancia.activate = 0
+        if hasattr(instancia, 'cantidadtotal'):
+            print(f'cantidad total antes {instancia.cantidadtotal}')
+            instancia.cantidadtotal = 0
+            print(f'cantidad total despues {instancia.cantidadtotal}')
+            print(f'precio total antes: {instancia.preciototal}')
+            instancia.preciototal = 0
+            print(f'precio total despues: {instancia.preciototal}')
+            instancia.save()
+            lotetool.unassign_lote(instancia.id)
         instancia.save()
         peticion.status = "VALIDADO"
         peticion.reviewedby = reviewedBy

@@ -1,9 +1,9 @@
 from django.shortcuts import render
 
 from rest_framework import viewsets
-from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm, Concentracion, Formafarmaceutica, Presentacioncomercial
-from Insumo.serealizers import MedicamentoSerealizer, DmSerealizer, PresentacionSerealizer, ClasificaciondmSerealizer, ProveedorSerealizer, LaboratorioSerealizer
-from Insumo.serealizers import ConcentracionSerealizer, PresentacionComercialSerealizer, FormafarmaceuticaSerealizer
+from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm, Concentracion, Formafarmaceutica,Presentacioncomercial, Unidadmedida, Presentacioncomercialdm
+from Insumo.serealizers import MedicamentoSerealizer, DmSerealizer, PresentacionSerealizer, ClasificaciondmSerealizer, ProveedorSerealizer, LaboratorioSerealizer, PresentacionComercialDMSerealizer
+from Insumo.serealizers import ConcentracionSerealizer, PresentacionComercialSerealizer, FormafarmaceuticaSerealizer, UnidadMedidaSerealizer
 from Lote.models import Laboratorio
 from RecepcionTecnica.models import Proveedor
 
@@ -14,6 +14,10 @@ class MedicamentoViewSet(viewsets.ModelViewSet):
 class DmViewSet(viewsets.ModelViewSet):
     queryset = Dm.objects.all()
     serializer_class = DmSerealizer
+
+class PresentacionComercialDMViewSet(viewsets.ModelViewSet):
+    queryset = Presentacioncomercialdm.objects.all()
+    serializer_class = PresentacionComercialDMSerealizer
 
 class PresentacionViewSet(viewsets.ModelViewSet):
     queryset = Presentacion.objects.all()
@@ -38,6 +42,10 @@ class ConcentracionViewSet(viewsets.ModelViewSet):
 class FormafarmaceuticaViewSet(viewsets.ModelViewSet):
     queryset = Formafarmaceutica.objects.all()
     serializer_class = FormafarmaceuticaSerealizer
+
+class UnidadMedidaViewSet(viewsets.ModelViewSet):
+    queryset = Unidadmedida.objects.all()
+    serializer_class = UnidadMedidaSerealizer
 
 class PresentacionComercialViewSet(viewsets.ModelViewSet):
     queryset = Presentacioncomercial.objects.all()

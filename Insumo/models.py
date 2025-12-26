@@ -17,6 +17,7 @@ class Medicamento(models.Model):
     idinsumo = models.ForeignKey('Insumo', models.DO_NOTHING, db_column='idInsumo')  # Field name made lowercase.
     nombregenerico = models.CharField(db_column='nombreGenerico', max_length=100, blank=True, null=True)  # Field name made lowercase.
     estadoregistroinvima = models.CharField(db_column='estadoRegistroInvima', max_length=20, blank=True, null=True)  # Field name made lowercase.
+    principioactivo = models.CharField(db_column='principioActivo', max_length=100, blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
         managed = False
@@ -31,6 +32,7 @@ class Presentacion(models.Model):
     formulafarmaceutica = models.CharField(db_column='formulaFarmaceutica', max_length=50, blank=True, null=True)  # Field name made lowercase.
     presentacioncomercial = models.CharField(db_column='presentacionComercial', max_length=50, blank=True, null=True)  # Field name made lowercase.
     id_medicamento = models.ForeignKey('Medicamento', on_delete=models.CASCADE, db_column='id_Medicamento',)  # Field name made lowercase.
+    unidadmedida = models.CharField(db_column='unidadMedida', max_length=100, blank=True, null=True)  # Field name made lowercase.
 
     class Meta:
         managed = False
@@ -61,6 +63,8 @@ class Clasificaciondm(models.Model):
     clasificacionriesgo = models.CharField(db_column='clasificacionRiesgo', max_length=10, blank=True, null=True)  # Field name made lowercase.
     vidautil = models.CharField(db_column='vidaUtil', max_length=10, blank=True, null=True)  # Field name made lowercase.
     id_dm = models.ForeignKey('Dm', on_delete=models.CASCADE, db_column='id_DM', )  # Field name made lowercase.
+    presentacioncomercial = models.CharField(db_column='presentacionComercial', max_length=100, blank=True, null=True)  # Field name made lowercase.
+    serie = models.CharField(db_column='serie', max_length=100, blank=True, null=True)
 
     class Meta:
         managed = False
@@ -101,3 +105,20 @@ class Presentacioncomercial(models.Model):
 
     def __str__(self):
         return self.nombrepresentacion
+
+class Unidadmedida(models.Model):
+    unidad = models.CharField(db_column='unidad', max_length=100, null=True, blank=True, default=None)
+
+    class Meta:
+        managed = False
+        db_table = 'unidadmedida'
+
+    def __str__(self):
+        return self.unidad
+
+class Presentacioncomercialdm(models.Model):
+    nombrepresentaciondm = models.CharField(db_column='nombrePresentacionDm', max_length=100, null=True, blank=True, default=None)  # Field name made lowercase.
+
+    class Meta:
+        managed = False
+        db_table = 'presentacionComercialDM'

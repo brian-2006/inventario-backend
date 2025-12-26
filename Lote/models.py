@@ -14,8 +14,8 @@ class Lote(models.Model):
     preciounitario = models.DecimalField(db_column='precioUnitario', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.
     preciototal = models.DecimalField(db_column='precioTotal', max_digits=10, decimal_places=2, blank=True, null=True)  # Field name made lowercase.  
     fabricante = models.ForeignKey('Laboratorio', models.DO_NOTHING, db_column='fabricante', blank=True, null=True)
-    registroinvima = models.CharField(db_column='registroInvima', max_length=50, blank=True, null=True)  # Field name made lowercase.
-    fechavencimietnoinvima = models.DateField(db_column='fechaVencimietnoInvima', blank=True, null=True)  # Field name made lowercase.
+    registroinvima = models.CharField(db_column='registroInvima', max_length=50, null=True, blank=True, default=None)  # Field name made lowercase.
+    fechavencimietnoinvima = models.DateField(db_column='fechaVencimietnoInvima', null=True, blank=True, default=None)  # Field name made lowercase.
     activate = models.BooleanField(default=True)
 
     class Meta:
@@ -41,7 +41,7 @@ class Lote(models.Model):
 class Loteinsumo(models.Model):
     idlote = models.ForeignKey('Lote', on_delete=models.CASCADE, db_column='idLote')  # Field name made lowercase.
     id_presentacion = models.ForeignKey('Insumo.Presentacion',on_delete=models.CASCADE, db_column='id_presentacion', blank=True, null=True)
-    id_clasificaciondm = models.ForeignKey('Insumo.Clasificaciondm', on_delete=models.CASCADE, db_column='id_clasificaciondm', blank=True, null=True)
+    id_clasificaciondm  = models.ForeignKey('Insumo.Clasificaciondm', on_delete=models.CASCADE, db_column='id_clasificaciondm', blank=True, null=True)
 
     class Meta:
         managed = False

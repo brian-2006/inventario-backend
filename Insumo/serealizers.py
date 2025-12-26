@@ -1,5 +1,6 @@
+from dataclasses import field
 from rest_framework import serializers
-from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm,  Concentracion, Formafarmaceutica, Presentacioncomercial 
+from Insumo.models import Medicamento, Dm, Presentacion, Clasificaciondm,  Concentracion, Formafarmaceutica, Presentacioncomercial, Unidadmedida, Presentacioncomercialdm
 from Lote.models import Laboratorio
 from RecepcionTecnica.models import Proveedor
 
@@ -11,6 +12,11 @@ class MedicamentoSerealizer(serializers.ModelSerializer):
 class DmSerealizer(serializers.ModelSerializer):
     class Meta:
         model = Dm
+        fields = '__all__'
+
+class PresentacionComercialDMSerealizer(serializers.ModelSerializer):
+    class Meta:
+        model = Presentacioncomercialdm
         fields = '__all__'
 
 class ProveedorSerealizer(serializers.ModelSerializer):
@@ -38,11 +44,16 @@ class PresentacionComercialSerealizer(serializers.ModelSerializer):
         model = Presentacioncomercial
         fields = '__all__'
 
+class UnidadMedidaSerealizer(serializers.ModelSerializer):
+    class Meta:
+        model = Unidadmedida
+        fields = '__all__'
+
 class PresentacionSerealizer(serializers.ModelSerializer):
     nombre = serializers.CharField(source='id_medicamento.nombregenerico')
     class Meta:
         model = Presentacion
-        fields = ['concentracion', 'formulafarmaceutica', 'presentacioncomercial', 'nombre']
+        fields = ['concentracion', 'formulafarmaceutica', 'presentacioncomercial', 'nombre', 'unidadmedida']
 
 class ClasificaciondmSerealizer(serializers.ModelSerializer):
     nombre = serializers.CharField(source='id_dm.nombredm')
