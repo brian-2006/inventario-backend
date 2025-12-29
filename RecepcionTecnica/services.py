@@ -80,20 +80,16 @@ class RecepcionTecnicaService:
                     instancia = selectors.get_instance(Medicamento, self.id_insumo)
                     presentacion = tools.crear_presentacion(instancia, concentracion, formulaFarmaceutica, presentacionComercial, unidadMedida)
                     
-                if selectors.lote_exists(self.lote): #se valida si el lote de entrada existe
-                    #se busca el lote
-                    lote = selectors.get_lote(self.lote) #si ya existia el lote, solo se actualizan cantidades y totales
-                    if not selectors.assined_lote_to_differnt_comopsicion(lote.id, presentacion):
-                        # El lote NO tiene esta misma presentación asignada
-                        # Interpretamos que ya tiene otra composición diferente
-                        raise ValidationError(
-                            f"El lote {lote.numerolote} ya tiene asignada una presentación/composición diferente."
-                        )
+                # Buscar un lote ACTIVO con este numero_lote y ESTA presentacion
+                lote = selectors.get_lote_for_composicion(self.lote, presentacion)
 
+                if lote is not None:
+                    # Ya existe un lote para este numero y esta presentacion -> se reutiliza
                     lote.cantidadtotal += self.cantidad
                     lote.preciototal += (self.cantidad * self.precioUnitario)
                     lote.save()
 
+                    # Asegurar que exista el enlace Loteinsumo (idempotente)
                     if not selectors.assigned_lote_exists(presentacion.id, lote.id):
                         try:
                             print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, presentacion_id={presentacion.id})")
@@ -102,8 +98,19 @@ class RecepcionTecnicaService:
                             print(f"[ERROR] creando Loteinsumo medicamento: {e}")
                             raise
                 else:
-                    lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)  #se crea el lote en caso que no exista
-                    
+                    # No existe un lote para este numero + presentacion.
+                    # Aunque ya existan otros lotes con el mismo numero para otras composiciones,
+                    # se permite crear un NUEVO lote con el mismo numero.
+                    lote = tools.create_lote(
+                        self.lote,
+                        self.cantidad,
+                        self.fechaVencimiento,
+                        self.precioUnitario,
+                        self.fabricante,
+                        self.registroInvima,
+                        self.fechaVencimientoInvima,
+                    )
+
                     try:
                         print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, presentacion_id={presentacion.id})")
                         tools.crear_insumo_lote(lote, presentacion)
@@ -153,15 +160,11 @@ class RecepcionTecnicaService:
 
                     clasificacion = selectors.get_clasificacion(clasificacionRiesgo,vidaUtil, self.id_insumo, serie)
 
-                    if selectors.lote_exists(self.lote): #se valida si el lote de entrada existe 
-                        #se busca el lote
-                        lote = selectors.get_lote(self.lote) #si ya existia el lote, solo se actualizan cantidades y totales
-                        
-                        if not selectors.assined_lote_to_differnt_comopsicion(lote.id, clasificacion):
-                            raise ValidationError(
-                                f"El lote {lote.numerolote} ya tiene asignada una clasificación/composición diferente."
-                            )
+                    # Buscar lote por (numero_lote + clasificacion)
+                    lote = selectors.get_lote_for_composicion(self.lote, clasificacion)
 
+                    if lote is not None:
+                        # Reutilizar lote existente para esta clasificacion
                         lote.cantidadtotal += self.cantidad
                         lote.preciototal += (self.cantidad * self.precioUnitario)
                         lote.save()
@@ -174,7 +177,16 @@ class RecepcionTecnicaService:
                                 print(f"[ERROR] creando Loteinsumo dm: {e}")
                                 raise
                     else:
-                        lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)  #se crea el lote en caso que no exista
+                        # Crear nuevo lote (aunque el numero exista para otras composiciones)
+                        lote = tools.create_lote(
+                            self.lote,
+                            self.cantidad,
+                            self.fechaVencimiento,
+                            self.precioUnitario,
+                            self.fabricante,
+                            self.registroInvima,
+                            self.fechaVencimientoInvima,
+                        )
 
                         #ahora creamos la relacion entre lote y el insumo
                         try:
@@ -188,17 +200,17 @@ class RecepcionTecnicaService:
                     instancia = selectors.get_instance(Dm, self.id_insumo)
                     clasificacion = tools.create_clasificacion(instancia, clasificacionRiesgo, vidaUtil, presentacionComercialDm, serie)
                     
-                    if selectors.lote_exists(self.lote):
-                        lote = selectors.get_lote(self.lote)
-                        if not selectors.assined_lote_to_differnt_comopsicion(lote.id, clasificacion):
-                            raise ValidationError(
-                                f"El lote {lote.numerolote} ya tiene asignada una clasificación/composición diferente."
-                            )
+                    # Buscar lote por (numero_lote + clasificacion nueva)
+                    lote = selectors.get_lote_for_composicion(self.lote, clasificacion)
 
+                    if lote is not None:
+                        # Reutilizar lote existente para esta clasificacion
                         lote.cantidadtotal += self.cantidad
                         lote.preciototal += (self.cantidad * self.precioUnitario)
                         lote.save()
-                        # crear enlace si no existe
+
+                        # crear enlace si no existe (debería existir si get_lote_for_composicion lo encontró,
+                        # pero mantenemos la verificación por seguridad)
                         if not selectors.assigned_lote_exists(clasificacion.id, lote.id):
                             try:
                                 print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, clasificacion_id={clasificacion.id}) [clasificacion nueva, lote existente]")
@@ -207,7 +219,16 @@ class RecepcionTecnicaService:
                                 print(f"[ERROR] creando Loteinsumo dm (clasificacion nueva, lote existente): {e}")
                                 raise
                     else:
-                        lote = tools.create_lote(self.lote, self.cantidad, self.fechaVencimiento, self.precioUnitario, self.fabricante, self.registroInvima, self.fechaVencimientoInvima)
+                        # No existe lote para este numero + clasificacion -> crear uno nuevo
+                        lote = tools.create_lote(
+                            self.lote,
+                            self.cantidad,
+                            self.fechaVencimiento,
+                            self.precioUnitario,
+                            self.fabricante,
+                            self.registroInvima,
+                            self.fechaVencimientoInvima,
+                        )
                         # crear enlace
                         try:
                             print(f"[crear enlace] Loteinsumo (lote_id={lote.id}, clasificacion_id={clasificacion.id}) [clasificacion nueva, lote nuevo]")
@@ -380,7 +401,7 @@ def get_recepcion_rows(recepciones: Iterable[Recepciontecnica], tipoInsumo: Lite
     cont = 0
     if tipoInsumo == 'medicamentos':
         json = []
-        print(f'se ingresa a medicamentos {cont} vez \n'  )
+        print(f'se ingresa a medicamentos {cont} vez \n')
         cont += 1
 
         for i in recepciones:

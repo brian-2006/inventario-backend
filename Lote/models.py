@@ -46,6 +46,9 @@ class Loteinsumo(models.Model):
     class Meta:
         managed = False
         db_table = 'loteinsumo'
+        unique_together = ('idlote', 'id_presentacion')
+
+    
 
 class Laboratorio(models.Model):
     nombrelaboratorio = models.CharField(db_column='nombreLaboratorio', max_length=70)  # Field name made lowercase.

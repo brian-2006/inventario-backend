@@ -201,7 +201,8 @@ def create_lote(numero_lote: str, cantidad: int, fecha_vencimiento, precio_unita
             preciototal = cantidad * precio_unitario,
             fabricante_id = int(fabricante),
             registroinvima = invima,
-            fechavencimietnoinvima = vencimiento_invima
+            fechavencimietnoinvima = vencimiento_invima,
+            activate = 1
         )
 
         lote.full_clean()

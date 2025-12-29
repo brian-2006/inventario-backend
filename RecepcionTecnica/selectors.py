@@ -148,6 +148,33 @@ def get_lote(number: str):
     instancia_lote = Lote.objects.get(numerolote = number, activate = 1)
     return instancia_lote
 
+def get_lote_for_composicion(
+    numero_lote: str,
+    composicion: Presentacion | Clasificaciondm
+):
+    """Dado un número de lote y una composición, recorre todas las
+    relaciones Loteinsumo asociadas a ese número de lote (tanto
+    presentaciones como clasificaciones) y devuelve el Lote cuando
+    encuentra coincidencia exacta con la composición entrante.
+    """
+
+    # Traemos todos los enlaces para ese número de lote (activos)
+    enlaces = Loteinsumo.objects.filter(
+        idlote__numerolote=numero_lote,
+        idlote__activate=1,
+    )
+
+    # Recorremos todos los enlaces y buscamos coincidencia con la
+    # composición entrante
+    for enlace in enlaces:
+        if isinstance(composicion, Presentacion) and enlace.id_presentacion_id == composicion.id:
+            return enlace.idlote
+        if isinstance(composicion, Clasificaciondm) and enlace.id_clasificaciondm_id == composicion.id:
+            return enlace.idlote
+
+    # Si no se encontró ninguna coincidencia
+    return None
+
 
 def assigned_lote_exists(id_composicion, id_lote):
     return Loteinsumo.objects.filter(idlote = id_lote, id_presentacion = id_composicion, idlote__activate=1).exists() | Loteinsumo.objects.filter(idlote = id_lote, id_clasificaciondm = id_composicion, idlote__activate = 1).exists()
@@ -205,5 +232,5 @@ def get_instance(model: Type[models.Model], id: int):
     
 def get_list_recepcion(tipoRecepcion: Literal['medicamentos', 'dispositivos medicos']) -> Iterable[Recepciontecnica]: 
     
-    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion).order_by('-fecha')[:10]
+    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion).order_by('-fecha')
     return recepciones
