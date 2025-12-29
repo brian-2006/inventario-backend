@@ -41,7 +41,10 @@ class RecepcionTecnicaService:
         self.fechaVencimientoInvima = fechaVencimietnoInvima
 
     def registrar_insumo(self, nombreGenerico, estadoRegistroInvima, concentracion=None,
-                            formulaFarmaceutica = None, presentacionComercial= None, vidaUtil=None, clasificacionRiesgo=None):
+                            formulaFarmaceutica = None, presentacionComercial= None, unidadMedida=None, vidaUtil=None, 
+                            clasificacionRiesgo=None, serie= None, principioActivo=None,
+                            presentacionComercialDm=None
+                        ):
 
         # 1. Validar si el insumo existe o no
         insumo = self.id_insumo # variable global para hacer referencia al insumo
@@ -49,10 +52,10 @@ class RecepcionTecnicaService:
         
         
         instace =''
-        if selectors.product_exists(product_id = self.id_insumo, presentacion = presentacionComercial, concentracion =concentracion, formulaFarmaceutica = formulaFarmaceutica) == 'medicamento':
+        if selectors.product_exists(product_id = self.id_insumo, presentacion = presentacionComercial, concentracion =concentracion, formulaFarmaceutica = formulaFarmaceutica, unidadMedida = unidadMedida) == 'medicamento':
             instace = 'medicamento'
 
-        elif selectors.product_exists(self.id_insumo) == 'dm':
+        elif selectors.product_exists(product_id = self.id_insumo, clasificacionRiesgo = clasificacionRiesgo, vidaUtil = vidaUtil, serie = serie, presentacionDm = presentacionComercialDm) == 'dm':
             instace = 'dm'
 
         else:
@@ -75,7 +78,7 @@ class RecepcionTecnicaService:
                 except Presentacion.DoesNotExist:
 
                     instancia = selectors.get_instance(Medicamento, self.id_insumo)
-                    presentacion = tools.crear_presentacion(instancia, concentracion, formulaFarmaceutica, presentacionComercial)
+                    presentacion = tools.crear_presentacion(instancia, concentracion, formulaFarmaceutica, presentacionComercial, unidadMedida)
                     
                 if selectors.lote_exists(self.lote): #se valida si el lote de entrada existe
                     #se busca el lote
@@ -111,7 +114,7 @@ class RecepcionTecnicaService:
             else:
                 # Si no existe la presentación, crear una nueva
                 instancia = selectors.get_instance(Medicamento, self.id_insumo)
-                presentacion = tools.crear_presentacion(instancia, concentracion, formulaFarmaceutica, presentacionComercial)
+                presentacion = tools.crear_presentacion(instancia, concentracion, formulaFarmaceutica, presentacionComercial, unidadMedida)
                 
                 if selectors.lote_exists(self.lote):
                     lote = selectors.get_lote(self.lote)
@@ -146,9 +149,9 @@ class RecepcionTecnicaService:
             
         elif instace == 'dm':
                 insumo = selectors.get_instance(Dm, self.id_insumo)
-                if selectors.exists_clasificacion(self.id_insumo, vidaUtil, clasificacionRiesgo) == True:
+                if selectors.exists_clasificacion(self.id_insumo, vidaUtil, clasificacionRiesgo, serie) == True:
 
-                    clasificacion = selectors.get_clasificacion(clasificacionRiesgo,vidaUtil, self.id_insumo)
+                    clasificacion = selectors.get_clasificacion(clasificacionRiesgo,vidaUtil, self.id_insumo, serie)
 
                     if selectors.lote_exists(self.lote): #se valida si el lote de entrada existe 
                         #se busca el lote
@@ -183,7 +186,7 @@ class RecepcionTecnicaService:
                 else:
                     # Si no existe la clasificación, crear una nueva
                     instancia = selectors.get_instance(Dm, self.id_insumo)
-                    clasificacion = tools.create_clasificacion(instancia, clasificacionRiesgo, vidaUtil)
+                    clasificacion = tools.create_clasificacion(instancia, clasificacionRiesgo, vidaUtil, presentacionComercialDm, serie)
                     
                     if selectors.lote_exists(self.lote):
                         lote = selectors.get_lote(self.lote)
@@ -221,15 +224,16 @@ class RecepcionTecnicaService:
             if self.tiopoIsumo == 'medicamento':
                 insumo = tools.create_medicamento(
                     nombre = nombreGenerico,
-                    estado_invima = estadoRegistroInvima
+                    estado_invima = estadoRegistroInvima,
+                    principio_activo = principioActivo
                 )
 
-                presentacion = tools.crear_presentacion(insumo, concentracion, formulaFarmaceutica, presentacionComercial)
+                presentacion = tools.crear_presentacion(insumo, concentracion, formulaFarmaceutica, presentacionComercial, unidadMedida)
 
             elif self.tiopoIsumo == 'dm':
                 insumo =tools.crear_dm(nombreGenerico)
 
-                clasificacion = tools.create_clasificacion(insumo, clasificacionRiesgo, vidaUtil)
+                clasificacion = tools.create_clasificacion(insumo, clasificacionRiesgo, vidaUtil, presentacionComercialDm, serie)
 
         #4 buscar instancia de inventario al que se quiere agregar
         typeInventory: Tipoinventario = selectors.get_id_tipo_inventario_principal(self.nombreInventario)
@@ -388,9 +392,11 @@ def get_recepcion_rows(recepciones: Iterable[Recepciontecnica], tipoInsumo: Lite
                 'numeroFactura': i.numerofactura,
                 'proveedor': str(i.proveedor),
                 'nombre': datos['nombre'],
+                'principioActivo': datos['principioActivo'],
                 'formulaFarmaceutica': datos['formulaFarmaceutica'],
                 'concentracion': datos['concentracion'],
                 'presentacion': datos['presentacion'],
+                'unidadMedida': datos['unidadMedida'],
                 'laboratorio': str(i.id_lote.fabricante),
                 'lote': str(i.id_lote),
                 'fechavencimiento': i.id_lote.fechavencimiento,
@@ -423,10 +429,12 @@ def get_recepcion_rows(recepciones: Iterable[Recepciontecnica], tipoInsumo: Lite
                 'hora': i.hora,
                 'numeroFactura': i.numerofactura,
                 'proveedor': str(i.proveedor),
+                'serire': datos['serie'],
                 'laboratorio': str(i.id_lote.fabricante),
                 'nombre': datos['nombre'],
                 'vidaUtil': datos['vidaUtil'],
                 'clasificacionRiesgo': datos['clasificacionRiesgo'],
+                'presentacionComercialDm': datos['presentacionComercialDm'],
                 'lote': str(i.id_lote),
                 'fechavencimiento': i.id_lote.fechavencimiento,
                 'registroInvima': i.id_lote.registroinvima,

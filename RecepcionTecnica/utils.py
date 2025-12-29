@@ -22,12 +22,13 @@ def insumoInstanciaDm():
     instancia = Insumo.objects.get(pk = 2)
     return instancia
 
-def create_medicamento(nombre: str, estado_invima: str ) -> Medicamento:
+def create_medicamento(nombre: str, estado_invima: str, principio_activo: str|None = None ) -> Medicamento:
     fk = insumoInstanciaMedicamento()
     objeto = Medicamento.objects.create(
         idinsumo = fk,
         nombregenerico = nombre,
-        estadoregistroinvima = estado_invima
+        estadoregistroinvima = estado_invima,
+        principioactivo = principio_activo
     )
     #objeto.save()
     return objeto
@@ -42,24 +43,27 @@ def crear_dm(nombre: str) -> Dm:
 
     return objeto
 
-def crear_presentacion(medicamento: Medicamento, concentracion: str, formulaFarmaceutica: str, presentacionComercial: str ) -> Presentacion:
+def crear_presentacion(medicamento: Medicamento, concentracion: str, formulaFarmaceutica: str, presentacionComercial: str, unidadMedida: str|None = None) -> Presentacion:
     objeto = Presentacion.objects.create(
         concentracion = concentracion,
         formulafarmaceutica = formulaFarmaceutica,
         presentacioncomercial =  presentacionComercial,
-        id_medicamento = medicamento
+        id_medicamento = medicamento,
+        unidadmedida = unidadMedida
     )
 
     print(f'el tipo de presentacion: {type(objeto)} y su valor es {objeto}')
 
     return objeto
 
-def create_clasificacion(dm: Dm, clasificacionRiesgo: str, vidaUtil: str) -> Clasificaciondm:
+def create_clasificacion(dm: Dm, clasificacionRiesgo: str, vidaUtil: str, presentacionComercial: str|None = None, serie: str|None = None ) -> Clasificaciondm:
 
     objeto = Clasificaciondm.objects.create(
         clasificacionriesgo = clasificacionRiesgo,
         vidautil = vidaUtil,
-        id_dm = dm
+        id_dm = dm,
+        presentacioncomercial = presentacionComercial,
+        serie = serie
     )
     
     return objeto
@@ -74,7 +78,7 @@ def crear_insumo_lote(lote: Lote, composicion: Presentacion | Clasificaciondm) -
         )
         return objeto
 
-    elif isinstance( composicion, Clasificaciondm):
+    elif isinstance( composicion, Clasificaciondm):             
 
         objeto = Loteinsumo.objects.create(
                 idlote = lote,
@@ -265,6 +269,10 @@ def get_nombre_generico_by_lote(lote: Lote, tipoInsumo: Literal['medicamentos', 
         datos['presentacion'] = presentacion
         estadoRegistroInvima = composicion.id_medicamento.estadoregistroinvima
         datos['estadoRegistroInvima'] = estadoRegistroInvima
+        principioActivo = composicion.id_medicamento.principioactivo
+        datos['principioActivo'] = principioActivo
+        unidadMedida = composicion.unidadmedida
+        datos['unidadMedida'] = unidadMedida
         nombre_generico = composicion.id_medicamento.nombregenerico
         datos['nombre'] = nombre_generico
 
@@ -279,6 +287,10 @@ def get_nombre_generico_by_lote(lote: Lote, tipoInsumo: Literal['medicamentos', 
         datos['clasificacionRiesgo'] = clasificacionRiesgo
         vidaUtil = composicion.vidautil
         datos['vidaUtil'] = vidaUtil
+        serie = composicion.serie
+        datos['serie'] = serie
+        presentacionComercialDm = composicion.presentacioncomercial
+        datos['presentacionComercialDm'] = presentacionComercialDm
         nombre_dm = composicion.id_dm.nombredm
         datos['nombre'] = nombre_dm
         return datos

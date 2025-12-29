@@ -43,7 +43,11 @@ class CrearInsumoView(APIView):
                     formulaFarmaceutica=data.get('formula_farmaceutica'),
                     presentacionComercial=data.get('presentacion_comercial'),
                     vidaUtil=data.get('vida_util'),
-                    clasificacionRiesgo=data.get('clasificacion_riesgo')
+                    clasificacionRiesgo=data.get('clasificacion_riesgo'),
+                    unidadMedida=data.get('unidad_medida'),
+                    serie=data.get('serie'),
+                    principioActivo=data.get('principio_activo'),
+                    presentacionComercialDm=data.get('presentacion_comercial_dm')
                 )
             except Exception as e:
                 return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

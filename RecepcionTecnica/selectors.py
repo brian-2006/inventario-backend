@@ -16,8 +16,8 @@ from . import utils as tools
 
 from django.core.exceptions import ObjectDoesNotExist
 
-def product_exists(product_id, presentacion = None, concentracion = None, formulaFarmaceutica = None, 
-                   clasificacionRiesgo = None, vidaUtil = None):
+def product_exists(product_id, presentacion = None, concentracion = None, formulaFarmaceutica = None, unidadMedida = None,
+                   clasificacionRiesgo = None, vidaUtil = None, serie = None, presentacionDm = None):
     
     if Medicamento.objects.filter(id=product_id).exists():
 
@@ -32,14 +32,15 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
                 concentracion = concentracion,
                 formulafarmaceutica = formulaFarmaceutica,
                 presentacioncomercial = presentacion,
-                id_medicamento = instanciaMedicamento     
+                id_medicamento = instanciaMedicamento,
+                unidadmedida = unidadMedida    
             )
             return 'medicamento'
         
     
     elif Dm.objects.filter(id=product_id).exists():
 
-        instancia = Clasificaciondm.objects.filter(clasificacionriesgo = clasificacionRiesgo, vidautil = vidaUtil).exists()
+        instancia = Clasificaciondm.objects.filter(clasificacionriesgo = clasificacionRiesgo, vidautil = vidaUtil, serie = serie).exists()
         if instancia == True:
 
             return 'dm'
@@ -50,7 +51,9 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
             nueva_clasificacion = Clasificaciondm.objects.create(
                 clasificacionriesgo = clasificacionRiesgo,
                 vidautil = vidaUtil,
-                id_dm = clasificacion
+                id_dm = clasificacion,
+                presentacioncomercial = presentacionDm,
+                serie = serie
             )
 
         return 'dm'
@@ -115,18 +118,19 @@ def get_presentation(concentracion: str, formulaFarmaceutica: str, presentacionC
         
         raise ValueError(f'error: {e}' )
     
-def exists_clasificacion(id_dm, vidaUtil, clasificacionRiesgo):
-    if Clasificaciondm.objects.filter(vidautil = vidaUtil, clasificacionriesgo = clasificacionRiesgo, id_dm = id_dm).exists():
+def exists_clasificacion(id_dm, vidaUtil, clasificacionRiesgo, serie):
+    if Clasificaciondm.objects.filter(vidautil = vidaUtil, clasificacionriesgo = clasificacionRiesgo, id_dm = id_dm, serie = serie).exists():
         return True
     else:
         return False
 
-def get_clasificacion(riesgo, vidaUtil, idDm) -> Clasificaciondm:
+def get_clasificacion(riesgo, vidaUtil, idDm, serie) -> Clasificaciondm:
     try:
         clasificacion = Clasificaciondm.objects.get(
             clasificacionriesgo=riesgo,
             vidautil=vidaUtil,
-            id_dm=idDm
+            id_dm=idDm,
+            serie = serie
         )
         return clasificacion
     except ObjectDoesNotExist:
@@ -201,5 +205,5 @@ def get_instance(model: Type[models.Model], id: int):
     
 def get_list_recepcion(tipoRecepcion: Literal['medicamentos', 'dispositivos medicos']) -> Iterable[Recepciontecnica]: 
     
-    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion).order_by('-fecha')
+    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion).order_by('-fecha')[:10]
     return recepciones
