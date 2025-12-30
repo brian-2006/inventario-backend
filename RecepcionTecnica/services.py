@@ -51,15 +51,37 @@ class RecepcionTecnicaService:
         lote = '' # variable global para el lote
         
         
-        instace =''
-        if selectors.product_exists(product_id = self.id_insumo, presentacion = presentacionComercial, concentracion =concentracion, formulaFarmaceutica = formulaFarmaceutica, unidadMedida = unidadMedida) == 'medicamento':
+        instace = ''
+        if selectors.product_exists(
+            product_id=self.id_insumo,
+            presentacion=presentacionComercial,
+            concentracion=concentracion,
+            formulaFarmaceutica=formulaFarmaceutica,
+            unidadMedida=unidadMedida,
+        ) == 'medicamento':
             instace = 'medicamento'
 
-        elif selectors.product_exists(product_id = self.id_insumo, clasificacionRiesgo = clasificacionRiesgo, vidaUtil = vidaUtil, serie = serie, presentacionDm = presentacionComercialDm) == 'dm':
+        elif selectors.product_exists(
+            product_id=self.id_insumo,
+            clasificacionRiesgo=clasificacionRiesgo,
+            vidaUtil=vidaUtil,
+            serie=serie,
+            presentacionDm=presentacionComercialDm,
+        ) == 'dm':
             instace = 'dm'
 
         else:
             instace = False
+
+        # Sincronizar el tipo de insumo "real" detectado con el tipo
+        # que usará la vista para escoger el serializer de respuesta.
+        # De esta forma, si por ejemplo se envía tipo_insumo="dm" pero
+        # el id corresponde en BD a un Medicamento, self.tiopoIsumo se
+        # actualiza a "medicamento" y la vista no intentará serializar
+        # la respuesta con RecepcionTecnicaDmResponseSerializer
+        # (que espera la clave "clasificacion").
+        if instace in ('medicamento', 'dm'):
+            self.tiopoIsumo = instace
 
         
         #2. si existe, validar si la presentacion o clasificacion existe y crearla en caso contrario
@@ -394,7 +416,7 @@ class RecepcionTecnicaService:
                 "recepcion": objeto,       # instancia de Recepciontecnica
                 "lote": lote,            # instancia de Lote
                 "clasificacion": composicion # instancia de Presentacion o Clasificaciondm
-            }
+            } 
 
 
 def get_recepcion_rows(recepciones: Iterable[Recepciontecnica], tipoInsumo: Literal['medicamentos', 'dispositivos medicos']) ->List[Dict[str, Any]]:

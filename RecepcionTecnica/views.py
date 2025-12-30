@@ -73,7 +73,7 @@ class CrearInsumoView(APIView):
                     return Response({"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
             elif service.tiopoIsumo == 'dm':
-                lote, clasificaion, tipoInventario = objeto
+                lote, clasificacion, tipoInventario = objeto
                 
 
                 try:
@@ -85,7 +85,7 @@ class CrearInsumoView(APIView):
                         quienRealiza=data.get('quien_realiza'),
                         tipo_inventario=tipoInventario,
                         lote=lote,
-                        composicion=clasificaion,
+                        composicion=clasificacion,
                         observaciones=data.get('observaciones'),
                     )
                     response_serializer = RecepcionTecnicaDmResponseSerializer(instnacia)

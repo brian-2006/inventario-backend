@@ -33,22 +33,37 @@ def get_inventory_rows(nombre_tipo_inventario: str) ->List[List[any]]:
 
 
     elif typeInventory_id.tipo in ['dispositivos medicos', 'aseo', 'bioseguridad', 'varios', 'respiratorio', 'reactivo', 'equipos biomedicos']:
-        
 
-        rows =[] 
+        rows = []
 
         for inv in inventory_list:
-            total_lotes = loteUtils.lotes_total_por_insumo(inv.dm)
+            # Puede haber registros de inventario sin clasificacion DM asociada
+            # (dm == None). En ese caso, evitamos romper y simplemente
+            # continuamos o rellenamos con valores vacíos.
+            if inv.dm is None:
+                # Si prefieres que no aparezcan en la tabla, descomenta el continue
+                # continue
+                nombre_dm = ""
+                vida_util = ""
+                clasificacion_riesgo = ""
+                total_lotes = 0
+            else:
+                nombre_dm = str(inv.dm)
+                vida_util = inv.dm.vidautil
+                clasificacion_riesgo = inv.dm.clasificacionriesgo
+                total_lotes = loteUtils.lotes_total_por_insumo(inv.dm)
+
             rows.append([
-                #inv.id,
-                str(inv.dm),
+                # inv.id,
+                nombre_dm,
                 inv.cantidadtotal,
                 total_lotes,
                 str(inv.preciototal),
-                inv.dm.vidautil,
-                inv.dm.clasificacionriesgo,
+                vida_util,
+                clasificacion_riesgo,
             ])
-            print(rows)
+
+        print(rows)
         return rows
     
 

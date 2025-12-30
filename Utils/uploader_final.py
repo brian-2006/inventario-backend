@@ -51,7 +51,7 @@ def formatear_fecha_para_api(fecha):
     return fecha_str
 
 def cargar_recepciones_corregido():
-    archivo_csv = "consolidado_normalizado.csv" # Asegúrate que este sea el nombre correcto
+    archivo_csv = "recepcion_reindexada_na.csv" # Asegúrate que este sea el nombre correcto
     
     try:
         print(f"📂 Leyendo archivo: {archivo_csv}...")
@@ -138,4 +138,4 @@ def cargar_recepciones_corregido():
         print(f"❌ Error crítico: {e}")
 
 if __name__ == "__main__":
-    cargar_recepciones_corregido()
+    cargar_recepciones_corregido() 
