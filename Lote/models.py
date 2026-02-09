@@ -42,6 +42,7 @@ class Loteinsumo(models.Model):
     idlote = models.ForeignKey('Lote', on_delete=models.CASCADE, db_column='idLote')  # Field name made lowercase.
     id_presentacion = models.ForeignKey('Insumo.Presentacion',on_delete=models.CASCADE, db_column='id_presentacion', blank=True, null=True)
     id_clasificaciondm  = models.ForeignKey('Insumo.Clasificaciondm', on_delete=models.CASCADE, db_column='id_clasificaciondm', blank=True, null=True)
+    activate = models.BooleanField(default=True)
 
     class Meta:
         managed = False

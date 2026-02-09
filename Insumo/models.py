@@ -33,6 +33,7 @@ class Presentacion(models.Model):
     presentacioncomercial = models.CharField(db_column='presentacionComercial', max_length=50, blank=True, null=True)  # Field name made lowercase.
     id_medicamento = models.ForeignKey('Medicamento', on_delete=models.CASCADE, db_column='id_Medicamento',)  # Field name made lowercase.
     unidadmedida = models.CharField(db_column='unidadMedida', max_length=100, blank=True, null=True)  # Field name made lowercase.
+    activate = models.BooleanField(default=True)
 
     class Meta:
         managed = False
@@ -65,6 +66,7 @@ class Clasificaciondm(models.Model):
     id_dm = models.ForeignKey('Dm', on_delete=models.CASCADE, db_column='id_DM', )  # Field name made lowercase.
     presentacioncomercial = models.CharField(db_column='presentacionComercial', max_length=100, blank=True, null=True)  # Field name made lowercase.
     serie = models.CharField(db_column='serie', max_length=100, blank=True, null=True)
+    activate = models.BooleanField(default=True)
 
     class Meta:
         managed = False

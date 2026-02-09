@@ -93,7 +93,7 @@ class RequestRepository:
     
     def get_request_by_status(self, status: Literal["PENDIENTE", "VALIDADO", "NEGADO"])-> Iterable[RequestDomain]:
 
-        qs = Request.objects.filter(status = status)
+        qs = Request.objects.filter(status = status).order_by('created_at')
         print(qs)
         request_list = [self._to_domain(request) for request in qs]
         return request_list
@@ -115,7 +115,7 @@ class RequestRepository:
             instancia.preciototal = 0
             print(f'precio total despues: {instancia.preciototal}')
             instancia.save()
-            lotetool.unassign_lote(instancia.id)
+            lotetool.deactivate_assing_lote(instancia.id)
         instancia.save()
         peticion.status = "VALIDADO"
         peticion.reviewedby = reviewedBy

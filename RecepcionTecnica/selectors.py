@@ -21,7 +21,7 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
     
     if Medicamento.objects.filter(id=product_id).exists():
 
-        instancia = Presentacion.objects.filter(concentracion=concentracion, formulafarmaceutica=formulaFarmaceutica, presentacioncomercial=presentacion, id_medicamento=product_id).exists()
+        instancia = Presentacion.objects.filter(activate=1, concentracion=concentracion, formulafarmaceutica=formulaFarmaceutica, presentacioncomercial=presentacion, id_medicamento=product_id).exists()
         if instancia == True:
 
             return 'medicamento'
@@ -40,7 +40,7 @@ def product_exists(product_id, presentacion = None, concentracion = None, formul
     
     elif Dm.objects.filter(id=product_id).exists():
 
-        instancia = Clasificaciondm.objects.filter(clasificacionriesgo = clasificacionRiesgo, vidautil = vidaUtil, serie = serie).exists()
+        instancia = Clasificaciondm.objects.filter(activate=1, clasificacionriesgo = clasificacionRiesgo, vidautil = vidaUtil, serie = serie).exists()
         if instancia == True:
 
             return 'dm'
@@ -98,7 +98,7 @@ def insumo_exists_inventory(composicion: Presentacion | Clasificaciondm, tipo_in
     
 def exists_presentation(id_medicamento, presentacion, concentracion, formulaFarmaceutica):
     if Presentacion.objects.filter(concentracion = concentracion, formulafarmaceutica = formulaFarmaceutica, 
-                                   presentacioncomercial = presentacion, id_medicamento = id_medicamento).exists():
+                                   presentacioncomercial = presentacion, id_medicamento = id_medicamento, activate = 1).exists():
         return True
     else:
         return False
@@ -110,7 +110,8 @@ def get_presentation(concentracion: str, formulaFarmaceutica: str, presentacionC
                         concentracion = concentracion,
                         formulafarmaceutica = formulaFarmaceutica,
                         presentacioncomercial = presentacionComercial,
-                        id_medicamento = instancia
+                        id_medicamento = instancia,
+                        activate = 1
                     )
 
         return presentacion
@@ -119,7 +120,7 @@ def get_presentation(concentracion: str, formulaFarmaceutica: str, presentacionC
         raise ValueError(f'error: {e}' )
     
 def exists_clasificacion(id_dm, vidaUtil, clasificacionRiesgo, serie):
-    if Clasificaciondm.objects.filter(vidautil = vidaUtil, clasificacionriesgo = clasificacionRiesgo, id_dm = id_dm, serie = serie).exists():
+    if Clasificaciondm.objects.filter(activate = 1, vidautil = vidaUtil, clasificacionriesgo = clasificacionRiesgo, id_dm = id_dm, serie = serie).exists():
         return True
     else:
         return False
@@ -130,7 +131,8 @@ def get_clasificacion(riesgo, vidaUtil, idDm, serie) -> Clasificaciondm:
             clasificacionriesgo=riesgo,
             vidautil=vidaUtil,
             id_dm=idDm,
-            serie = serie
+            serie = serie,
+            activate = 1
         )
         return clasificacion
     except ObjectDoesNotExist:
@@ -143,6 +145,15 @@ def get_clasificacion(riesgo, vidaUtil, idDm, serie) -> Clasificaciondm:
 def lote_exists(nombre):
     exists = Lote.objects.filter(numerolote=nombre, activate = 1).exists()
     return exists
+    
+def lote_exists_by_composicion(numero_lote, composicion):
+    if isinstance(composicion, Clasificaciondm):
+
+        return 
+
+        pass
+    elif isinstance(composicion, Presentacion):
+        pass
 
 def get_lote(number: str):
     instancia_lote = Lote.objects.get(numerolote = number, activate = 1)
@@ -152,14 +163,11 @@ def get_lote_for_composicion(
     numero_lote: str,
     composicion: Presentacion | Clasificaciondm
 ):
-    """Dado un número de lote y una composición, recorre todas las
-    relaciones Loteinsumo asociadas a ese número de lote (tanto
-    presentaciones como clasificaciones) y devuelve el Lote cuando
-    encuentra coincidencia exacta con la composición entrante.
-    """
+    
 
     # Traemos todos los enlaces para ese número de lote (activos)
     enlaces = Loteinsumo.objects.filter(
+        activate=1,
         idlote__numerolote=numero_lote,
         idlote__activate=1,
     )
@@ -177,13 +185,13 @@ def get_lote_for_composicion(
 
 
 def assigned_lote_exists(id_composicion, id_lote):
-    return Loteinsumo.objects.filter(idlote = id_lote, id_presentacion = id_composicion, idlote__activate=1).exists() | Loteinsumo.objects.filter(idlote = id_lote, id_clasificaciondm = id_composicion, idlote__activate = 1).exists()
+    return Loteinsumo.objects.filter(activate = 1, idlote = id_lote, id_presentacion = id_composicion, idlote__activate=1).exists() | Loteinsumo.objects.filter(activate = 1, dlote = id_lote, id_clasificaciondm = id_composicion, idlote__activate = 1).exists()
 
 def assined_lote_to_differnt_comopsicion(
     id_lote: int, 
     composicion: Presentacion | Clasificaciondm
 ) -> bool:
-    qs = Loteinsumo.objects.filter(idlote=id_lote, idlote__activate=1)
+    qs = Loteinsumo.objects.filter(activate = 1, idlote=id_lote, idlote__activate=1)
 
     # Si es una Presentacion, comparo solo contra id_presentacion
     if isinstance(composicion, Presentacion):
@@ -207,18 +215,18 @@ def lotes_por_insumo(composicion: Presentacion | Clasificaciondm) -> Iterable[Lo
         return []
     if isinstance(composicion, Presentacion):
 
-        lotes_insumo = Loteinsumo.objects.select_related("idlote", "id_presentacion").filter(id_presentacion = composicion.id, idlote__activate = 1)
+        lotes_insumo = Loteinsumo.objects.select_related("idlote", "id_presentacion").filter(activate = 1, id_presentacion = composicion.id, idlote__activate = 1)
         lotes: Iterable = []
 
         for i in lotes_insumo:
             lotes.append(i.idlote)
 
         return lotes
-        
+    
 
     elif isinstance(composicion, Clasificaciondm):
 
-        lotes_insumo = Loteinsumo.objects.filter(id_clasificaciondm = composicion.id, idlote__activate = 1)
+        lotes_insumo = Loteinsumo.objects.filter(activate = 1, id_clasificaciondm = composicion.id, idlote__activate = 1)
         lotes = list()
 
         for i in lotes_insumo:
@@ -232,5 +240,5 @@ def get_instance(model: Type[models.Model], id: int):
     
 def get_list_recepcion(tipoRecepcion: Literal['medicamentos', 'dispositivos medicos']) -> Iterable[Recepciontecnica]: 
     
-    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion).order_by('-fecha')
+    recepciones = Recepciontecnica.objects.filter(tipoacta = tipoRecepcion).order_by('-fecha')[:10]
     return recepciones
